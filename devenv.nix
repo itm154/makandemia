@@ -1,0 +1,29 @@
+{
+  pkgs,
+  lib,
+  config,
+  inputs,
+  ...
+}:
+
+{
+  languages = {
+    javascript = {
+      enable = true;
+      lsp.enable = true;
+      pnpm.enable = true;
+    };
+  };
+
+  packages = with pkgs; [
+    tailwindcss-language-server
+    vscode-css-languageserver
+    emmet-language-server
+    prettierd
+  ];
+
+  git-hooks.hooks = {
+    nixfmt.enable = true;
+    prettier.enable = true;
+  };
+}
