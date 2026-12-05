@@ -32,7 +32,12 @@
     cursor: pointer;
     justify-content: center;
     align-items: center;
-    @apply transition-colors;
+    @apply transition-transform;
+  }
+
+  .btn:active {
+    transform: scale(0.95);
+    @apply transition-transform;
   }
 
   .navbar-btn {

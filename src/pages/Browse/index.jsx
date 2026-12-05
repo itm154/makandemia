@@ -12,15 +12,15 @@ export function Browse() {
         <div class="flex flex-row gap-2">
           <Button>
             <CheckCircle />
-            This is a primary button
+            Primary
           </Button>
           <Button variant="secondary">
             <QuestionMark />
-            This is a secondary button
+            Secondary
           </Button>
           <Button variant="destructive">
             <Trash />
-            This is a destructive button
+            Destructive
           </Button>
         </div>
 
@@ -41,7 +41,7 @@ export function Browse() {
           <TextField id="date" label="Date of Birth:" type="date" />
           <TextField id="address" label="Address:" type="text" />
           <div class="flex flex-row gap-2 pt-1">
-            <Button variant="primary">
+            <Button variant="primary" class="bg-ctp-blue!">
               <Check />
               Sign Up
             </Button>
