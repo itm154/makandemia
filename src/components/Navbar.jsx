@@ -1,5 +1,6 @@
 import { useLocation } from "preact-iso";
 import { ShoppingCart, User, Globe } from "lucide-preact";
+import { Button } from "./Buttons";
 
 export function Navbar() {
   const { url } = useLocation();
@@ -8,10 +9,7 @@ export function Navbar() {
     <header>
       <nav class="navbar">
         <div class="flex flex-row gap-2">
-          <a
-            href="/"
-            className={url === "/" ? "navbar-btn active" : "navbar-btn"}
-          >
+          <a href="/" className={url === "/" ? "navbar-btn active" : "btn"}>
             <Globe class="icon" />
             Browse
           </a>
@@ -19,7 +17,7 @@ export function Navbar() {
         <div class="flex flex-row gap-2">
           <a
             href="/cart"
-            className={url === "/cart" ? "navbar-btn active" : "navbar-btn"}
+            className={url === "/cart" ? "navbar-btn active" : "btn"}
           >
             <ShoppingCart class="icon" />
             Cart

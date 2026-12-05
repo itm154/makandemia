@@ -17,19 +17,32 @@
 
 /* Reusable components */
 @layer components {
-  .navbar-btn {
-    display: flex;
+  .btn {
+    display: inline-flex;
     flex-direction: row;
-    gap: 0.25rem;
+    gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     border-radius: calc(infinity * 1px);
-    font-weight: bold;
+    cursor: pointer;
+    justify-content: center;
+    align-items: center;
+    @apply transition-colors;
+  }
+
+  .navbar-btn {
+    display: inline-flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: calc(infinity * 1px);
+    cursor: pointer;
+    justify-content: center;
+    align-items: center;
     @apply transition-colors;
   }
 
   .navbar-btn > .icon {
     max-height: 1.25rem;
-    margin: auto;
   }
 
   .navbar-btn.active {
@@ -50,8 +63,8 @@
     width: calc(100% - 1rem);
     max-width: 56rem;
     margin: 0.5rem auto;
-    padding: 0.375rem;
-    border-radius: 9999px;
+    padding: 0.5rem;
+    border-radius: calc(infinity * 1px);
     background-color: var(--color-ctp-mantle);
   }
 
