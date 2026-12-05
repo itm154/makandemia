@@ -17,6 +17,12 @@
 
 /* Reusable components */
 @layer components {
+  .text-input {
+    background-color: var(--color-ctp-crust);
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+  }
+
   .btn {
     display: inline-flex;
     flex-direction: row;
@@ -63,7 +69,7 @@
     width: calc(100% - 1rem);
     max-width: 56rem;
     margin: 0.5rem auto;
-    padding: 0.5rem;
+    padding: 0.25rem;
     border-radius: calc(infinity * 1px);
     background-color: var(--color-ctp-mantle);
   }
