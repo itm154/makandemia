@@ -26,22 +26,11 @@ export function Browse() {
 
         {/* Texts */}
         <div class="flex w-fit flex-col gap-2">
-          <div class="flex flex-row gap-2">
-            <TextField id="fname" label="First Name:" type="text" />
-            <TextField id="lname" label="Last Name:" type="text" />
-          </div>
-          <TextField
-            id="email"
-            label="Email:"
-            type="email"
-            placeholder="johndoe@gmail.com"
-            value="shit"
-          />
           <TextField id="password" label="Password:" type="password" />
           <TextField id="date" label="Date of Birth:" type="date" />
           <TextField id="address" label="Address:" type="text" />
           <div class="flex flex-row gap-2 pt-1">
-            <Button variant="primary" class="bg-ctp-blue!">
+            <Button variant="primary" class="bg-bl!">
               <Check />
               Sign Up
             </Button>

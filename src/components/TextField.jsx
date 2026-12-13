@@ -1,6 +1,6 @@
 const stateStyles = {
-  default: "border-1 border-ctp-surface0",
-  error: "border-1 border-ctp-red",
+  default: "border-1 border-ui-3",
+  error: "border-1 border-re",
 };
 
 export function TextField({
@@ -23,7 +23,7 @@ export function TextField({
         aria-invalid={!!error}
         {...props}
       />
-      {error && <p class="text-ctp-red px-1 text-xs">{error}</p>}
+      {error && <p class="text-re px-1 text-xs">{error}</p>}
     </div>
   );
 }

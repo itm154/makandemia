@@ -1,7 +1,7 @@
 const variants = {
-  primary: "bg-ctp-green text-ctp-base",
-  secondary: "bg-ctp-mantle border-ctp-surface0 border",
-  destructive: "bg-ctp-red text-ctp-base",
+  primary: "bg-gr text-bg",
+  secondary: "bg-bg-2 border-ui-3 border",
+  destructive: "bg-re text-bg",
 };
 
 export function Button({

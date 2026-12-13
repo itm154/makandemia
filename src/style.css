@@ -1,24 +1,105 @@
 @import "tailwindcss";
-@import "@catppuccin/tailwindcss/frappe.css";
+@import "./flexoki.css";
+
+@theme inline {
+  --color-bg: var(--theme-bg);
+  --color-bg-2: var(--theme-bg-2);
+  --color-tx: var(--theme-tx);
+  --color-tx-2: var(--theme-tx-2);
+  --color-tx-3: var(--theme-tx-3);
+  --color-ui: var(--theme-ui);
+  --color-ui-2: var(--theme-ui-2);
+  --color-ui-3: var(--theme-ui-3);
+  --color-re: var(--theme-re);
+  --color-or: var(--theme-or);
+  --color-ye: var(--theme-ye);
+  --color-gr: var(--theme-gr);
+  --color-cy: var(--theme-cy);
+  --color-bl: var(--theme-bl);
+  --color-pu: var(--theme-pu);
+  --color-ma: var(--theme-ma);
+  --color-re-2: var(--theme-re-2);
+  --color-or-2: var(--theme-or-2);
+  --color-ye-2: var(--theme-ye-2);
+  --color-gr-2: var(--theme-gr-2);
+  --color-cy-2: var(--theme-cy-2);
+  --color-bl-2: var(--theme-bl-2);
+  --color-pu-2: var(--theme-pu-2);
+  --color-ma-2: var(--theme-ma-2);
+}
+
+:root {
+  --theme-bg: var(--color-light-bg);
+  --theme-bg-2: var(--color-light-bg-2);
+  --theme-tx: var(--color-light-tx);
+  --theme-tx-2: var(--color-light-tx-2);
+  --theme-tx-3: var(--color-light-tx-3);
+  --theme-ui: var(--color-light-ui);
+  --theme-ui-2: var(--color-light-ui-2);
+  --theme-ui-3: var(--color-light-ui-3);
+  --theme-re: var(--color-light-re);
+  --theme-or: var(--color-light-or);
+  --theme-ye: var(--color-light-ye);
+  --theme-gr: var(--color-light-gr);
+  --theme-cy: var(--color-light-cy);
+  --theme-bl: var(--color-light-bl);
+  --theme-pu: var(--color-light-pu);
+  --theme-ma: var(--color-light-ma);
+  --theme-re-2: var(--color-light-re-2);
+  --theme-or-2: var(--color-light-or-2);
+  --theme-ye-2: var(--color-light-ye-2);
+  --theme-gr-2: var(--color-light-gr-2);
+  --theme-cy-2: var(--color-light-cy-2);
+  --color-bl-2: var(--color-light-bl-2);
+  --theme-pu-2: var(--color-light-pu-2);
+  --theme-ma-2: var(--color-light-ma-2);
+}
+
+:root.dark {
+  --theme-bg: var(--color-dark-bg);
+  --theme-bg-2: var(--color-dark-bg-2);
+  --theme-tx: var(--color-dark-tx);
+  --theme-tx-2: var(--color-dark-tx-2);
+  --theme-tx-3: var(--color-dark-tx-3);
+  --theme-ui: var(--color-dark-ui);
+  --theme-ui-2: var(--color-dark-ui-2);
+  --theme-ui-3: var(--color-dark-ui-3);
+  --theme-re: var(--color-dark-re);
+  --theme-or: var(--color-dark-or);
+  --theme-ye: var(--color-dark-ye);
+  --theme-gr: var(--color-dark-gr);
+  --theme-cy: var(--color-dark-cy);
+  --color-bl: var(--color-dark-bl);
+  --color-pu: var(--color-dark-pu);
+  --color-ma: var(--color-dark-ma);
+  --theme-re-2: var(--color-dark-re-2);
+  --theme-or-2: var(--color-dark-or-2);
+  --theme-ye-2: var(--color-dark-ye-2);
+  --theme-gr-2: var(--color-dark-gr-2);
+  --theme-cy-2: var(--color-dark-cy-2);
+  --theme-bl-2: var(--color-dark-bl-2);
+  --theme-pu-2: var(--color-dark-pu-2);
+  --theme-ma-2: var(--color-dark-ma-2);
+}
 
 /* Default colors */
 @layer base {
   html {
-    background-color: var(--color-ctp-base);
+    background-color: var(--theme-bg);
   }
 
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: var(--color-ctp-base);
-    color: var(--color-ctp-text);
+    background-color: var(--theme-bg);
+    color: var(--theme-tx);
   }
 }
 
 /* Reusable components */
 @layer components {
   .text-input {
-    background-color: var(--color-ctp-crust);
+    background-color: var(--theme-bg);
     padding: 0.5rem 0.75rem;
     border-radius: 2rem;
   }
@@ -52,16 +133,16 @@
     @apply transition-colors;
   }
 
-  .navbar-btn > .icon {
+  .navbar-btn-icon {
     max-height: 1.25rem;
   }
 
   .navbar-btn.active {
-    background-color: var(--color-ctp-surface0);
+    background-color: var(--theme-ui);
   }
 
   .navbar-btn:hover {
-    background-color: var(--color-ctp-surface0);
+    background-color: var(--theme-ui);
     @apply transition-colors;
   }
 
@@ -76,7 +157,7 @@
     margin: 0.5rem auto;
     padding: 0.25rem;
     border-radius: calc(infinity * 1px);
-    background-color: var(--color-ctp-mantle);
+    background-color: var(--theme-bg-2);
   }
 
   @media (min-width: 640px) {
