@@ -1,0 +1,209 @@
+import { useEffect, useState } from "preact/hooks";
+import { supabase } from "../lib/supabase";
+
+import { Button } from "./Buttons";
+import { RadioGroup } from "./RadioGroup";
+import { TextField } from "./TextField";
+
+import { Check, X } from "lucide-preact";
+
+const ROLES = [
+  { label: "Customer", value: "customer" },
+  { label: "Vendor", value: "vendor" },
+  { label: "Rider", value: "rider" },
+  { label: "Administrator", value: "administrator" },
+];
+
+export function AuthModal({ isOpen, onClose }) {
+  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [userName, setUserName] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState("customer");
+  const [error, setError] = useState("");
+  const [isLogin, setIsLogin] = useState(true);
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    onClose();
+  };
+
+  const handleSignUp = async (event) => {
+    event.preventDefault();
+
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: {
+          username: userName.trim(),
+          role,
+        },
+      },
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    onClose();
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      class="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        class="bg-bg-2 flex min-w-md flex-col rounded-4xl p-6"
+      >
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="flex items-center gap-2 text-2xl font-semibold">
+            <button
+              type="button"
+              onClick={() => {
+                setIsLogin(true);
+                setError("");
+              }}
+              class={`cursor-pointer ${isLogin ? "text-gr" : "text-tx-3 hover:text-tx"}`}
+            >
+              Log in
+            </button>
+            <span class="text-tx-3">/</span>
+            <button
+              type="button"
+              onClick={() => {
+                setIsLogin(false);
+                setError("");
+              }}
+              class={`cursor-pointer ${!isLogin ? "text-gr" : "text-tx-3 hover:text-tx"}`}
+            >
+              Sign up
+            </button>
+          </h2>
+          <Button onClick={onClose} variant="secondary">
+            <X />
+          </Button>
+        </div>
+
+        {isLogin ? (
+          <form onSubmit={handleLogin} class="flex flex-col gap-4">
+            <TextField
+              id="email"
+              label="Email:"
+              type="email"
+              placeholder="johndoe@mail.com"
+              value={email}
+              onInput={(e) => setEmail(e.currentTarget.value)}
+            />
+
+            <TextField
+              id="password"
+              label="Password:"
+              type="password"
+              value={password}
+              onInput={(e) => setPassword(e.currentTarget.value)}
+            />
+
+            {error && (
+              <div class="bg-re text-bg rounded-full px-3 py-2 text-sm">
+                {error}
+              </div>
+            )}
+
+            <div class="flex flex-row gap-2 pt-1">
+              <Button variant="primary" type="submit" disabled={loading}>
+                <Check />
+                {loading ? "Logging in..." : "Log in"}
+              </Button>
+              <Button variant="secondary" onClick={onClose}>
+                <X />
+                Cancel
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={handleSignUp} class="flex flex-col gap-4">
+            <TextField
+              id="name"
+              label="Username:"
+              type="text"
+              placeholder="John Doe"
+              value={userName}
+              onInput={(e) => setUserName(e.currentTarget.value)}
+            />
+
+            <TextField
+              id="email"
+              label="Email:"
+              type="email"
+              placeholder="johndoe@mail.com"
+              value={email}
+              onInput={(e) => setEmail(e.currentTarget.value)}
+            />
+
+            <TextField
+              id="password"
+              label="Password:"
+              type="password"
+              value={password}
+              onInput={(e) => setPassword(e.currentTarget.value)}
+            />
+
+            <RadioGroup
+              label="Role:"
+              name="role"
+              options={ROLES}
+              value={role}
+              onChange={(e) => setRole(e.currentTarget.value)}
+            />
+
+            {error && (
+              <div class="bg-re text-bg rounded-full px-3 py-2 text-sm">
+                {error}
+              </div>
+            )}
+
+            <div class="flex flex-row gap-2 pt-1">
+              <Button variant="primary" type="submit" disabled={loading}>
+                <Check />
+                {loading ? "Signing up..." : "Sign up"}
+              </Button>
+              <Button variant="secondary" onClick={onClose}>
+                <X />
+                Cancel
+              </Button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

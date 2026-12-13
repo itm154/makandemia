@@ -25,3 +25,4 @@ dist-ssr
 /.devenv
 /.pre-commit-config.yaml
 /docs
+/.env

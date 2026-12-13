@@ -2,6 +2,9 @@
 @import "./flexoki.css";
 
 @theme inline {
+  --font-sans:
+    "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
   --color-bg: var(--theme-bg);
   --color-bg-2: var(--theme-bg-2);
   --color-tx: var(--theme-tx);
@@ -93,6 +96,14 @@
     min-height: 100dvh;
     background-color: var(--theme-bg);
     color: var(--theme-tx);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 600;
   }
 }
 

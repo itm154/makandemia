@@ -1,10 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 
 import { useLocation } from "preact-iso";
-import { ShoppingCart, Globe, Sun, Moon } from "lucide-preact";
+import { ShoppingCart, Globe, Sun, Moon, User } from "lucide-preact";
 
 import { Button } from "./Buttons";
-import { LoginModal } from "./LoginModal";
+import { AuthModal } from "./AuthModal";
+import { useAuth } from "../context/AuthContext";
 
 export function Navbar() {
   const { url } = useLocation();
@@ -22,16 +23,8 @@ export function Navbar() {
     localStorage.setItem("theme", isDark ? "dark" : "light");
   }, [isDark]);
 
-  const handleLogin = async ({ email, password }) => {
-    const res = await fetch("/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    if (!res.ok) {
-      throw new Error("Sign-in failed");
-    }
-  };
+  const { user } = useAuth();
+  const username = user?.user_metadata?.username;
 
   return (
     <header>
@@ -42,6 +35,7 @@ export function Navbar() {
             Browse
           </a>
         </div>
+        <h1 class="m-auto px-3 text-lg select-none">Makandemia</h1>
         <div class="flex flex-row gap-2">
           <a
             href="/cart"
@@ -50,13 +44,19 @@ export function Navbar() {
             <ShoppingCart class="navbar-btn-icon" />
             Cart
           </a>
-          <Button type="button" onClick={() => setIsLoginOpen(true)}>
-            Login/Resgister
-          </Button>
-          <button
-            type="button"
+          {user ? (
+            <a href="/profile" class="bg-tx text-bg btn text-sm">
+              {username}
+              <User class="navbar-btn-icon" />
+            </a>
+          ) : (
+            <Button type="button" onClick={() => setIsLoginOpen(true)}>
+              Login/Resgister
+            </Button>
+          )}
+          <Button
+            variant="secondary"
             class="navbar-btn"
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             onClick={() => setIsDark((d) => !d)}
           >
             {isDark ? (
@@ -64,11 +64,10 @@ export function Navbar() {
             ) : (
               <Moon class="navbar-btn-icon" />
             )}
-          </button>
-          <LoginModal
+          </Button>
+          <AuthModal
             isOpen={isLoginOpen}
             onClose={() => setIsLoginOpen(false)}
-            onLogin={handleLogin()}
           />
         </div>
       </nav>

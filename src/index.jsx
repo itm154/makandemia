@@ -1,27 +1,32 @@
 import { render } from "preact";
 import { LocationProvider, Router, Route } from "preact-iso";
+import { AuthProvider } from "./context/AuthContext.jsx";
 
 import { Browse } from "./pages/Browse/index.jsx";
-import { Login } from "./pages/Login/index.jsx";
+import { Profile } from "./pages/Profile/index.jsx";
 import { Cart } from "./pages/Cart/index.jsx";
 
 import { Navbar } from "./components/Navbar.jsx";
 import { NotFound } from "./pages/_404.jsx";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
 
 export function App() {
   return (
     <LocationProvider>
-      <Navbar />
-      <main>
-        <Router>
-          <Route path="/" component={Browse} />
-          <Route path="/index.html" component={Browse} />
-          <Route path="/login" component={Login} />
-          <Route path="/cart" component={Cart} />
-          <Route default component={NotFound} />
-        </Router>
-      </main>
+      <AuthProvider>
+        <Navbar />
+        <main>
+          <Router>
+            <Route path="/" component={Browse} />
+            <Route path="/index.html" component={Browse} />
+            <Route path="/profile" component={Profile} />
+            <Route path="/cart" component={Cart} />
+            <Route default component={NotFound} />
+          </Router>
+        </main>
+      </AuthProvider>
     </LocationProvider>
   );
 }
