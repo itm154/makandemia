@@ -75,14 +75,14 @@ export function AuthModal({ isOpen, onClose }) {
 
   return (
     <div
-      class="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        class="bg-bg-2 flex min-w-md flex-col rounded-4xl p-6"
+        class="bg-bg-2 flex w-full max-w-md flex-col rounded-4xl p-6"
       >
         <div class="mb-4 flex items-center justify-between">
           <h2 class="flex items-center gap-2 text-2xl font-semibold">

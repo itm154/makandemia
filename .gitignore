@@ -26,3 +26,4 @@ dist-ssr
 /.pre-commit-config.yaml
 /docs
 /.env
+/.wrangler/tmp

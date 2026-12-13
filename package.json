@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "pnpm run build && wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",
@@ -22,7 +23,8 @@
     "eslint-config-preact": "^2.0.0",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "vite": "^8.3.1"
+    "vite": "^8.3.1",
+    "wrangler": "^4.173.1"
   },
   "eslintConfig": {
     "extends": "preact"
