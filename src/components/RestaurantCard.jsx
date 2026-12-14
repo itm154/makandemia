@@ -17,7 +17,7 @@ export function RestaurantCard({
           onSelect();
         }
       }}
-      class="group flex h-full cursor-pointer flex-col justify-between rounded-3xl border-2 border-neutral-900 bg-white p-5 text-neutral-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      class="group flex h-full cursor-pointer flex-col justify-between rounded-3xl border-2 border-neutral-900 bg-white p-5 text-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
     >
       {/* Top Section: Rounded Image + Name + Price Range */}
       <div>
@@ -25,24 +25,24 @@ export function RestaurantCard({
           {image ? (
             <img
               src={image}
-              alt={name}
+              alt={name || "Restaurant photo"}
               class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
             />
           ) : (
-            <div class="flex h-full w-full items-center justify-center text-sm font-medium text-neutral-500">
+            <div class="flex h-full w-full items-center justify-center text-sm font-medium text-black">
               No image
             </div>
           )}
         </div>
 
-        <h3 class="text-lg font-semibold leading-snug">{name}</h3>
-        <p class="mt-1 text-sm font-medium text-neutral-600">{priceRange}</p>
+        <h3 class="text-lg font-semibold leading-snug text-black">{name}</h3>
+        <p class="mt-1 text-sm font-medium text-black">{priceRange}</p>
       </div>
 
       {/* Bottom Section: Distance (Left) & Category (Right) */}
-      <div class="mt-8 flex items-center justify-between gap-2 pt-2 text-sm font-medium text-neutral-800">
+      <div class="mt-8 flex items-center justify-between gap-2 pt-2 text-sm font-medium text-black">
         <span>{distance}</span>
-        <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-700">
+        <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-black">
           {category}
         </span>
       </div>
