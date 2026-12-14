@@ -51,10 +51,10 @@ export function Browse() {
   });
 
   return (
-    <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-1">
         <h1 class="text-2xl font-bold">Browse Restaurants</h1>
-        <p class="text-sm text-neutral-600">
+        <p class="text-tx text-sm">
           Pick a place to view menu items and order.
         </p>
       </div>
@@ -86,7 +86,7 @@ export function Browse() {
 
       {/* Restaurant Card Grid */}
       {filteredRestaurants.length > 0 ? (
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredRestaurants.map((restaurant) => (
             <RestaurantCard
               key={restaurant.id}
@@ -100,14 +100,14 @@ export function Browse() {
           ))}
         </div>
       ) : (
-        <div class="flex items-center gap-2 rounded-2xl border border-neutral-200 p-6 text-sm text-neutral-600">
+        <div class="border-ui-3 text-tx flex items-center gap-2 rounded-2xl border p-6 text-sm">
           <Search class="h-4 w-4" />
           <span>No restaurants match your filter.</span>
         </div>
       )}
 
       {selected && (
-        <div class="rounded-2xl border border-neutral-300 bg-neutral-50 p-4 text-sm">
+        <div class="bg-bg border-ui-3 rounded-4xl border p-4 text-sm">
           Selected: <strong>{selected.name}</strong> ({selected.priceRange} •{" "}
           {selected.distance})
         </div>

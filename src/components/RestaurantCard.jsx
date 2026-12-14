@@ -1,3 +1,5 @@
+import { MapPin } from "lucide-preact";
+
 export function RestaurantCard({
   name,
   image,
@@ -17,34 +19,35 @@ export function RestaurantCard({
           onSelect();
         }
       }}
-      class="group flex h-full cursor-pointer flex-col justify-between rounded-3xl border-2 border-neutral-900 bg-white p-5 text-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      class="group bg-bg-2 border-ui-3 text-tx flex h-full cursor-pointer flex-col justify-between rounded-4xl border p-4 transition hover:-translate-y-0.5"
     >
       {/* Top Section: Rounded Image + Name + Price Range */}
-      <div>
-        <div class="mb-5 aspect-square w-full overflow-hidden rounded-3xl border-2 border-neutral-900 bg-neutral-100">
-          {image ? (
-            <img
-              src={image}
-              alt={name || "Restaurant photo"}
-              class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <div class="flex h-full w-full items-center justify-center text-sm font-medium text-black">
-              No image
-            </div>
-          )}
-        </div>
-
-        <h3 class="text-lg font-semibold leading-snug text-black">{name}</h3>
-        <p class="mt-1 text-sm font-medium text-black">{priceRange}</p>
+      <div class="border-ui-3 mb-2 aspect-square w-full overflow-hidden rounded-3xl border">
+        {image ? (
+          <img
+            src={image}
+            alt={name || "Restaurant photo"}
+            class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div class="text-tx flex h-full w-full items-center justify-center text-sm font-medium">
+            No image
+          </div>
+        )}
       </div>
 
-      {/* Bottom Section: Distance (Left) & Category (Right) */}
-      <div class="mt-8 flex items-center justify-between gap-2 pt-2 text-sm font-medium text-black">
-        <span>{distance}</span>
-        <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-black">
-          {category}
-        </span>
+      <div class="px-1">
+        <h3 class="text-tx text-lg leading-snug font-semibold">{name}</h3>
+        <p class="text-tx mt-1 text-sm font-medium">{priceRange}</p>
+        <div class="text-tx mt-3 flex items-center justify-between gap-2 pt-2 text-sm font-medium">
+          <span class="flex flex-row items-center gap-1">
+            <MapPin size={16} />
+            {distance}
+          </span>
+          <span class="text-tx bg-bg border-ui-3 rounded-full px-3 py-1 text-xs font-semibold">
+            {category}
+          </span>
+        </div>
       </div>
     </article>
   );
