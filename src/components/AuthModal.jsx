@@ -30,9 +30,17 @@ export function AuthModal({ isOpen, onClose }) {
   const passwordMismatch = password.length > 0 && password !== confirmPassword;
   const passwordInvalid = !isPasswordValid(password);
 
+  const handleClose = () => {
+    setPassword("");
+    setConfirmPassword("");
+    setError("");
+    onClose();
+  };
+
   const handleLogin = async (event) => {
     event.preventDefault();
 
+    setError("");
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
@@ -46,7 +54,7 @@ export function AuthModal({ isOpen, onClose }) {
       return;
     }
 
-    onClose();
+    handleClose();
   };
 
   const handleSignUp = async (event) => {
@@ -73,13 +81,17 @@ export function AuthModal({ isOpen, onClose }) {
       return;
     }
 
-    setConfirmPassword("");
-    onClose();
+    handleClose();
   };
 
   useEffect(() => {
     if (!isOpen) return;
-  }, [isOpen, onClose]);
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") handleClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -88,7 +100,7 @@ export function AuthModal({ isOpen, onClose }) {
       class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -118,7 +130,7 @@ export function AuthModal({ isOpen, onClose }) {
               Sign up
             </button>
           </h2>
-          <Button onClick={onClose} variant="secondary">
+          <Button onClick={handleClose} variant="secondary">
             <X />
           </Button>
         </div>
@@ -149,7 +161,7 @@ export function AuthModal({ isOpen, onClose }) {
                 <LogIn />
                 {loading ? "Logging in..." : "Log in"}
               </Button>
-              <Button variant="secondary" onClick={onClose}>
+              <Button variant="secondary" onClick={handleClose}>
                 <X />
                 Cancel
               </Button>
@@ -216,7 +228,7 @@ export function AuthModal({ isOpen, onClose }) {
                 <LogIn />
                 {loading ? "Signing up..." : "Sign up"}
               </Button>
-              <Button variant="secondary" onClick={onClose}>
+              <Button variant="secondary" onClick={handleClose}>
                 <X />
                 Cancel
               </Button>

@@ -30,7 +30,10 @@ export function Navbar() {
     <header>
       <nav class="navbar">
         <div class="flex flex-row items-center gap-1 sm:gap-2">
-          <a href="/" className={url === "/" ? "navbar-btn active" : "btn"}>
+          <a
+            href="/"
+            className={url === "/" ? "navbar-btn active" : "navbar-btn"}
+          >
             <Globe class="navbar-btn-icon" />
             <span class="hidden sm:inline">Browse</span>
           </a>
@@ -41,7 +44,7 @@ export function Navbar() {
         <div class="flex flex-row items-center gap-1 sm:gap-2">
           <a
             href="/cart"
-            className={url === "/cart" ? "navbar-btn active" : "btn"}
+            className={url === "/cart" ? "navbar-btn active" : "navbar-btn"}
           >
             <ShoppingCart class="navbar-btn-icon" />
             <span class="hidden sm:inline">Cart</span>
