@@ -13,6 +13,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-preact": "^1.87.0",
+    "lucide-react": "^1.91.0",
     "preact": "^11.0.0",
     "preact-iso": "^2.12.2",
     "tailwindcss": "^4.3.5"
