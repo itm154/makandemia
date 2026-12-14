@@ -6,7 +6,7 @@ import { Check, X, CheckCircle, Trash, QuestionMark } from "lucide-preact";
 export function Browse() {
   return (
     <>
-      <div class="mx-5 flex flex-col gap-6">
+      <div class="flex flex-col gap-6">
         {/* Buttons */}
         <h1 class="font-bold">This is the browse page</h1>
         <div class="flex flex-row gap-2">

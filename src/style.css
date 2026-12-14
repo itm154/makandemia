@@ -134,6 +134,16 @@
     @apply transition-transform;
   }
 
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn:not(:disabled):active {
+    transform: scale(0.95);
+    @apply transition-transform;
+  }
+
   .navbar-btn {
     display: inline-flex;
     flex-direction: row;

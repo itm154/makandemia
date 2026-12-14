@@ -17,7 +17,7 @@ export function App() {
     <LocationProvider>
       <AuthProvider>
         <Navbar />
-        <main>
+        <main class="p-4">
           <Router>
             <Route path="/" component={Browse} />
             <Route path="/index.html" component={Browse} />

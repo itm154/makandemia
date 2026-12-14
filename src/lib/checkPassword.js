@@ -1,0 +1,35 @@
+export const PASSWORD_RULES = [
+  {
+    id: "no-spaces",
+    label: "No spaces",
+    message: "Password must not contain spaces",
+    test: (password) => password.length > 0 && !/\s/.test(password),
+  },
+  {
+    id: "uppercase",
+    label: "At least 1 uppercase letter",
+    message: "Password must include at least 1 uppercase letter",
+    test: (password) => /[A-Z]/.test(password),
+  },
+  {
+    id: "number",
+    label: "At least 1 number",
+    message: "Password must include at least 1 number",
+    test: (password) => /[0-9]/.test(password),
+  },
+  {
+    id: "special",
+    label: "At least 1 special character",
+    message: "Password must include at least 1 special character",
+    test: (password) => /[^A-Za-z0-9\s]/.test(password),
+  },
+];
+
+export function isPasswordValid(password = "") {
+  return PASSWORD_RULES.every((rule) => rule.test(password));
+}
+
+export function checkPassword(password = "") {
+  const failed = PASSWORD_RULES.find((rule) => !rule.test(password));
+  return failed ? failed.message : null;
+}
