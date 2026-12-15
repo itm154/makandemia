@@ -3,7 +3,7 @@ import { Search } from "lucide-preact";
 import { TextField } from "../../components/TextField";
 import { RestaurantCard } from "../../components/RestaurantCard";
 import { FilterBox, PRICE_BRACKETS } from "../../components/FilterBox";
-import {IndividualRestaurant} from "../../components/IndividualRestaurant";
+import { IndividualRestaurant } from "../IndividualRestaurant";
 
 const RESTAURANTS = [
   {
@@ -170,13 +170,6 @@ export function Browse() {
             <div class="border-ui-3 text-tx flex items-center gap-2 rounded-2xl border p-6 text-sm">
               <Search class="h-4 w-4" />
               <span>No restaurants match your filter.</span>
-            </div>
-          )}
-
-          {selected && (
-            <div class="bg-bg-2 border-ui-3 rounded-4xl border p-4 text-sm">
-              Selected: <strong>{selected.name}</strong> ({selected.priceRange} •{" "}
-              {selected.distance})
             </div>
           )}
         </div>
