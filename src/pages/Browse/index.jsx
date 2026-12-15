@@ -3,7 +3,7 @@ import { Search } from "lucide-preact";
 import { TextField } from "../../components/TextField";
 import { RestaurantCard } from "../../components/RestaurantCard";
 import { FilterBox, PRICE_BRACKETS } from "../../components/FilterBox";
-import { IndividualRestaurant } from "../IndividualRestaurant";
+import { IndividualRestaurant } from "../Individual Restaurant/IndividualRestaurant";
 
 const RESTAURANTS = [
   {

@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from "preact/hooks";
 import { ArrowLeft, Search, Star, MapPin, Plus } from "lucide-preact";
-import { Button } from "../components/Buttons";
+import { Button } from "../../components/Buttons";
 
 const FALLBACK_MENU = [
   {
