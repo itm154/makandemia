@@ -3,6 +3,7 @@ import { Search } from "lucide-preact";
 import { TextField } from "../../components/TextField";
 import { RestaurantCard } from "../../components/RestaurantCard";
 import { FilterBox, PRICE_BRACKETS } from "../../components/FilterBox";
+import {IndividualRestaurant} from "../../components/IndividualRestaurant";
 
 const RESTAURANTS = [
   {
@@ -107,6 +108,15 @@ export function Browse() {
       return 0;
     });
   }, [query, sortBy, selectedCategories, selectedPriceBrackets]);
+
+  if (selected) {
+    return (
+      <IndividualRestaurant
+        restaurant={selected}
+        onBack={() => setSelected(null)}
+      />
+    );
+  }
 
   return (
     <div class="flex flex-col gap-4">
