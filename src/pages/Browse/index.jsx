@@ -117,7 +117,7 @@ export function Browse() {
         </p>
       </div>
 
-      <div class="flex flex-col items-start gap-6 lg:flex-row">
+      <div class="flex flex-col items-start gap-4 lg:flex-row">
         <div class="w-full shrink-0 lg:sticky lg:top-4 lg:w-72">
           <FilterBox
             categories={CATEGORIES}
