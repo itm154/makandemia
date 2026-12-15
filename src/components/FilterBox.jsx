@@ -9,9 +9,9 @@ const SORT_OPTIONS = [
 ];
 
 export const PRICE_BRACKETS = [
-  { id: "under-10", label: "Under RM 10", min: 0, max: 10 },
-  { id: "10-20", label: "RM 10 – RM 20", min: 10, max: 20 },
-  { id: "20-plus", label: "RM 20+", min: 20, max: Infinity },
+  { id: "under-10", label: "$", min: 0, max: 10 },
+  { id: "10-20", label: "$$", min: 10, max: 20 },
+  { id: "20-plus", label: "$$$", min: 20, max: Infinity },
 ];
 
 export function FilterBox({
