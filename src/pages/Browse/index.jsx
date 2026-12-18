@@ -57,7 +57,7 @@ export function Browse() {
     setSelectedCategories((prev) =>
       prev.includes(category)
         ? prev.filter((c) => c !== category)
-        : [...prev, category]
+        : [...prev, category],
     );
   };
 
@@ -65,7 +65,7 @@ export function Browse() {
     setSelectedPriceBrackets((prev) =>
       prev.includes(bracketId)
         ? prev.filter((id) => id !== bracketId)
-        : [...prev, bracketId]
+        : [...prev, bracketId],
     );
   };
 
@@ -153,7 +153,7 @@ export function Browse() {
           </div>
 
           {filteredRestaurants.length > 0 ? (
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredRestaurants.map((restaurant) => (
                 <RestaurantCard
                   key={restaurant.id}

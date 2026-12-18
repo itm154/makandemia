@@ -27,7 +27,7 @@ export function FilterBox({
   const [categorySearch, setCategorySearch] = useState("");
 
   const visibleCategories = categories.filter((cat) =>
-    cat.toLowerCase().includes(categorySearch.toLowerCase())
+    cat.toLowerCase().includes(categorySearch.toLowerCase()),
   );
 
   const hasActiveFilters =
@@ -36,7 +36,7 @@ export function FilterBox({
     selectedPriceBrackets.length > 0;
 
   return (
-    <aside class="bg-bg-2 border-ui-3 text-tx flex max-h-[calc(100vh-2rem)] w-full flex-col gap-5 overflow-y-auto rounded-4xl border p-5">
+    <aside class="bg-bg-2 text-tx flex max-h-[calc(100vh-2rem)] w-full flex-col gap-3 overflow-y-auto rounded-2xl p-4">
       <div class="flex items-center justify-between">
         <h2 class="text-xl font-bold">Filters</h2>
         {hasActiveFilters && (
@@ -52,8 +52,8 @@ export function FilterBox({
       </div>
 
       {/* Sort By */}
-      <section class="bg-bg border-ui-3 flex flex-col gap-3 rounded-3xl border p-4">
-        <h3 class="text-base font-semibold">Sort by</h3>
+      <section class="bg-bg flex flex-col gap-3 rounded-xl p-4">
+        <h3 class="text-xl font-semibold">Sort by</h3>
         <div class="flex flex-col gap-2.5">
           {SORT_OPTIONS.map((option) => (
             <label
@@ -75,8 +75,8 @@ export function FilterBox({
       </section>
 
       {/* Category */}
-      <section class="bg-bg border-ui-3 flex flex-col gap-3 rounded-3xl border p-4">
-        <h3 class="text-base font-semibold">Category</h3>
+      <section class="bg-bg flex flex-col gap-3 rounded-xl p-4">
+        <h3 class="text-xl font-semibold">Category</h3>
 
         <div class="relative">
           <Search
@@ -88,7 +88,7 @@ export function FilterBox({
             value={categorySearch}
             onInput={(e) => setCategorySearch(e.currentTarget.value)}
             placeholder="Search"
-            class="bg-bg-2 border-ui-3 text-tx placeholder:text-tx-3 focus:border-tx w-full rounded-xl border py-1.5 pr-3 pl-8 text-sm outline-none transition"
+            class="bg-bg-2 text-tx focus:border-tx w-full rounded-xl py-1.5 pr-3 pl-8 text-sm transition outline-none"
           />
         </div>
 
@@ -119,7 +119,7 @@ export function FilterBox({
 
       {/* Fixed Price Brackets */}
       <section class="flex flex-col gap-2.5 px-1">
-        <h3 class="text-base font-semibold">Price</h3>
+        <h3 class="text-xl font-semibold">Price</h3>
         <div class="flex flex-col gap-2">
           {PRICE_BRACKETS.map((bracket) => {
             const active = selectedPriceBrackets.includes(bracket.id);
@@ -128,7 +128,7 @@ export function FilterBox({
                 key={bracket.id}
                 type="button"
                 onClick={() => onTogglePriceBracket(bracket.id)}
-                class={`cursor-pointer rounded-2xl border px-3 py-2 text-left text-xs font-semibold tabular-nums transition ${
+                class={`cursor-pointer rounded-xl px-3 py-2 text-left text-xs font-semibold tabular-nums transition ${
                   active
                     ? "bg-tx text-bg border-tx"
                     : "bg-bg border-ui-3 text-tx hover:bg-ui"
