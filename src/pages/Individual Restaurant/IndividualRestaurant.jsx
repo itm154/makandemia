@@ -10,7 +10,8 @@ const FALLBACK_MENU = [
         id: "gepuk-1",
         name: "Ayam Gepuk Original",
         price: 12.5,
-        description: "Smashed crispy chicken with fiery sambal, tempeh, and tofu.",
+        description:
+          "Smashed crispy chicken with fiery sambal, tempeh, and tofu.",
         image:
           "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80",
       },
@@ -18,7 +19,8 @@ const FALLBACK_MENU = [
         id: "gepuk-2",
         name: "Ayam Gepuk Cheese",
         price: 14.0,
-        description: "Crispy smashed chicken topped with melted cheese and sambal.",
+        description:
+          "Crispy smashed chicken topped with melted cheese and sambal.",
         image:
           "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80",
       },
@@ -96,7 +98,7 @@ export function IndividualRestaurant({ restaurant, onBack, onAddToCart }) {
         items: sec.items.filter(
           (item) =>
             item.name.toLowerCase().includes(trimmed) ||
-            item.description.toLowerCase().includes(trimmed)
+            item.description.toLowerCase().includes(trimmed),
         ),
       }))
       .filter((sec) => sec.items.length > 0);
@@ -181,11 +183,11 @@ export function IndividualRestaurant({ restaurant, onBack, onAddToCart }) {
             value={menuQuery}
             onInput={(e) => setMenuQuery(e.currentTarget.value)}
             placeholder="Search menu"
-            class="bg-bg-2 border-ui-3 text-tx placeholder:text-tx-3 focus:border-tx w-full rounded-xl border py-2 pr-3 pl-8 text-sm outline-none transition"
+            class="bg-bg-2 border-ui-3 text-tx placeholder:text-tx-3 focus:border-tx w-full rounded-xl border py-2 pr-3 pl-8 text-sm transition outline-none"
           />
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 border-t border-ui-3 pt-2 md:border-t-0 md:pt-0">
+        <div class="border-ui-3 flex flex-wrap items-center gap-2 border-t pt-2 md:border-t-0 md:pt-0">
           {menuSections.map((sec) => {
             const count =
               typeof sec.totalCount === "number"
@@ -199,9 +201,7 @@ export function IndividualRestaurant({ restaurant, onBack, onAddToCart }) {
                 type="button"
                 onClick={() => jumpToSection(sec.section)}
                 class={`cursor-pointer rounded-xl px-3 py-1.5 text-sm font-medium tabular-nums transition ${
-                  isActive
-                    ? "bg-tx text-bg"
-                    : "text-tx hover:bg-ui"
+                  isActive ? "bg-tx text-bg" : "text-tx hover:bg-ui"
                 }`}
               >
                 {sec.section}({count})
@@ -220,7 +220,7 @@ export function IndividualRestaurant({ restaurant, onBack, onAddToCart }) {
               ref={(el) => {
                 sectionRefs.current[sec.section] = el;
               }}
-              class="scroll-mt-24 flex flex-col gap-4"
+              class="flex scroll-mt-24 flex-col gap-4"
             >
               <h2 class="text-tx font-serif text-xl font-bold">
                 {sec.section}
@@ -234,7 +234,7 @@ export function IndividualRestaurant({ restaurant, onBack, onAddToCart }) {
                   >
                     <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
                       <div>
-                        <h3 class="text-tx text-base font-semibold leading-snug">
+                        <h3 class="text-tx text-base leading-snug font-semibold">
                           {item.name}
                         </h3>
                         <p class="text-tx mt-0.5 text-sm font-semibold tabular-nums">

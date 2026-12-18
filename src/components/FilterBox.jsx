@@ -1,5 +1,7 @@
 import { useState } from "preact/hooks";
 import { Search, RotateCcw } from "lucide-preact";
+import { TextField } from "./TextField";
+import { Button } from "./Buttons";
 
 const SORT_OPTIONS = [
   { id: "relevance", label: "Relevance" },
@@ -36,7 +38,7 @@ export function FilterBox({
     selectedPriceBrackets.length > 0;
 
   return (
-    <aside class="bg-bg-2 text-tx flex max-h-[calc(100vh-2rem)] w-full flex-col gap-3 overflow-y-auto rounded-2xl p-4">
+    <aside class="bg-bg-2 text-tx border-ui-3 flex max-h-[calc(100vh-2rem)] w-full flex-col gap-3 overflow-y-auto rounded-2xl border p-4">
       <div class="flex items-center justify-between">
         <h2 class="text-xl font-bold">Filters</h2>
         {hasActiveFilters && (
@@ -83,12 +85,12 @@ export function FilterBox({
             size={15}
             class="text-tx-2 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
           />
-          <input
-            type="text"
+          <TextField
+            id="category-search"
             value={categorySearch}
             onInput={(e) => setCategorySearch(e.currentTarget.value)}
             placeholder="Search"
-            class="bg-bg-2 text-tx focus:border-tx w-full rounded-xl py-1.5 pr-3 pl-8 text-sm transition outline-none"
+            class="pl-8"
           />
         </div>
 
@@ -124,18 +126,15 @@ export function FilterBox({
           {PRICE_BRACKETS.map((bracket) => {
             const active = selectedPriceBrackets.includes(bracket.id);
             return (
-              <button
+              <Button
                 key={bracket.id}
                 type="button"
+                variant={active ? "secondary" : "primary"}
                 onClick={() => onTogglePriceBracket(bracket.id)}
-                class={`cursor-pointer rounded-xl px-3 py-2 text-left text-xs font-semibold tabular-nums transition ${
-                  active
-                    ? "bg-tx text-bg border-tx"
-                    : "bg-bg border-ui-3 text-tx hover:bg-ui"
-                }`}
+                class="rounded-xl"
               >
                 {bracket.label}
-              </button>
+              </Button>
             );
           })}
         </div>

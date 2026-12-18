@@ -19,7 +19,7 @@ export function TextField({
       )}
       <input
         id={id}
-        class={`text-input ${error ? stateStyles.error : stateStyles.default}`}
+        class={`${className} text-input ${error ? stateStyles.error : stateStyles.default}`}
         aria-invalid={!!error}
         {...props}
       />
