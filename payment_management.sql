@@ -16,6 +16,7 @@ SET search_path = ''
 AS $$
 DECLARE
     v_payment_status public.payment_status;
+    v_order_status public.order_status;
 BEGIN
     -- Check login
     IF auth.uid() IS NULL THEN
@@ -33,8 +34,8 @@ BEGIN
     END IF;
 
     -- Check transaction ownership and payment status
-    SELECT t.payment_status
-    INTO v_payment_status
+    SELECT t.payment_status, t.order_status
+    INTO v_payment_status, v_order_status
     FROM public.transactions t
     WHERE t.id = p_transaction_id
         AND t.user_id = auth.uid()
@@ -42,6 +43,11 @@ BEGIN
 
     IF NOT FOUND THEN 
         RAISE EXCEPTION 'Transaction not found or access denied.';
+    END IF;
+
+    -- Check order status
+    IF v_order_status = 'cancelled' THEN
+        RAISE EXCEPTION 'Cannot record payment for cancelled orders.';
     END IF;
 
     -- Check payment status: Only pending payments can be recorded
@@ -104,6 +110,7 @@ AS $$
 DECLARE
     v_payment_method public.payment_method;
     v_payment_status public.payment_status;
+    v_order_status public.order_status;
     v_vendor_id UUID;
 BEGIN
     -- Check login
@@ -120,10 +127,12 @@ BEGIN
     SELECT
         t.payment_method,
         t.payment_status,
+        t.order_status,
         t.vendor_id
     INTO
         v_payment_method,
         v_payment_status,
+        v_order_status,
         v_vendor_id
     FROM public.transactions t
     WHERE t.id = p_transaction_id
@@ -143,6 +152,11 @@ BEGIN
         OR public.is_admin()
     )THEN
         RAISE EXCEPTION 'Access denied.';
+    END IF;
+
+    -- Check order status
+    IF v_order_status = 'cancelled' THEN
+        RAISE EXCEPTION 'Cannot confirm payment for cancelled orders.';
     END IF;
 
     -- Check payment method
@@ -180,6 +194,7 @@ AS $$
 DECLARE
     v_payment_method public.payment_method;
     v_current_status public.payment_status;
+    v_order_status public.order_status;
 BEGIN
     -- Check login
     IF auth.uid() IS NULL THEN
@@ -204,16 +219,27 @@ BEGIN
     -- Retrive transaction and lock it
     SELECT
         t.payment_method,
-        t.payment_status
+        t.payment_status,
+        t.order_status
     INTO
         v_payment_method,
-        v_current_status
+        v_current_status,
+        v_order_status
     FROM public.transactions t
     WHERE t.id = p_transaction_id
     FOR UPDATE;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Transaction not found.';
+    END IF;
+
+    IF v_order_status = 'cancelled'
+        AND NOT(
+            v_current_status = 'paid'
+            AND p_payment_status = 'refunded'
+        )
+    THEN
+        RAISE EXCEPTION 'Cancelled orders can only be updated for refunds.';
     END IF;
 
     -- Only online paments can use this function
