@@ -1,7 +1,7 @@
 const variants = {
-  primary: "bg-gr text-bg",
-  secondary: "bg-bg-2 border-ui-3 border",
-  destructive: "bg-re text-bg",
+  primary: "btn-primary",
+  secondary: "btn-secondary",
+  destructive: "btn-destructive",
 };
 
 export function Button({

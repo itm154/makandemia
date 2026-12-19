@@ -111,8 +111,77 @@
 @layer components {
   .text-input {
     background-color: var(--theme-bg);
+    border: 1px solid var(--theme-ui-3);
+    border-radius: 1rem;
     padding: 0.5rem 0.75rem;
-    border-radius: 2rem;
+  }
+
+  .text-input[aria-invalid="true"] {
+    border-color: var(--theme-re);
+  }
+
+  .card {
+    background-color: var(--theme-bg-2);
+    border: 1px solid var(--theme-ui-3);
+    color: var(--theme-tx);
+    border-radius: 1.5rem;
+  }
+
+  .choice-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: calc(infinity * 1px);
+    border: 1px solid var(--theme-ui-3);
+    background-color: var(--theme-bg);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .choice-pill:hover {
+    background-color: var(--theme-bg-2);
+  }
+
+  .choice-pill:has(:checked) {
+    border-color: var(--theme-gr);
+    background-color: color-mix(in srgb, var(--theme-gr) 10%, transparent);
+  }
+
+  .choice-pill:has(:focus-visible) {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-gr) 40%, transparent);
+  }
+
+  .choice-pill.error {
+    border-color: var(--theme-re);
+  }
+
+  .choice-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--theme-ui-3);
+    color: var(--theme-bg);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  input:checked + .choice-indicator {
+    border-color: var(--theme-gr);
+    background-color: var(--theme-gr);
   }
 
   .btn {
@@ -126,12 +195,24 @@
     align-items: center;
     white-space: nowrap;
     flex-shrink: 0;
-    @apply transition-transform;
+    transition: transform 150ms ease;
   }
 
-  .btn:active {
-    transform: scale(0.95);
-    @apply transition-transform;
+  .btn-primary {
+    background-color: var(--theme-gr);
+    color: var(--theme-bg);
+    border: 1px solid var(--theme-gr);
+  }
+
+  .btn-secondary {
+    background-color: var(--theme-bg-2);
+    border: 1px solid var(--theme-ui-3);
+  }
+
+  .btn-destructive {
+    background-color: var(--theme-re);
+    color: var(--theme-bg);
+    border: 1px solid var(--theme-re);
   }
 
   .btn:disabled {
@@ -141,7 +222,6 @@
 
   .btn:not(:disabled):active {
     transform: scale(0.95);
-    @apply transition-transform;
   }
 
   .navbar-btn {
@@ -155,7 +235,10 @@
     align-items: center;
     white-space: nowrap;
     flex-shrink: 0;
-    @apply transition-colors;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
   }
 
   .navbar-btn-icon {
@@ -169,7 +252,6 @@
 
   .navbar-btn:hover {
     background-color: var(--theme-ui);
-    @apply transition-colors;
   }
 
   .navbar {

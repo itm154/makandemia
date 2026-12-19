@@ -1,8 +1,3 @@
-const stateStyles = {
-  default: "border-1 border-ui-3",
-  error: "border-1 border-re",
-};
-
 export function TextField({
   label = "",
   error = "",
@@ -19,7 +14,7 @@ export function TextField({
       )}
       <input
         id={id}
-        class={`text-input ${error ? stateStyles.error : stateStyles.default}`}
+        class={`${className} text-input`}
         aria-invalid={!!error}
         {...props}
       />

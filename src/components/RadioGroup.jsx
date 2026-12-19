@@ -1,8 +1,3 @@
-const stateStyles = {
-  default: "border border-ui-3",
-  error: "border border-re",
-};
-
 export function RadioGroup({
   label = "",
   name,
@@ -10,29 +5,31 @@ export function RadioGroup({
   value,
   onChange,
   error = "",
+  columns = 2,
   class: className = "",
 }) {
   const labelId = `${name}-label`;
+  const gridClass = columns === 1 ? "grid-cols-1" : "grid-cols-2";
 
   return (
     <div
       role="radiogroup"
       aria-labelledby={label ? labelId : undefined}
-      class={`flex flex-col gap-0.5 ${className}`}
+      class={`flex flex-col gap-1.5 ${className}`}
     >
       {label && (
         <span id={labelId} class="px-1">
           {label}
         </span>
       )}
-      <div class="grid grid-cols-2 gap-2">
+      <div class={`grid gap-2 ${gridClass}`}>
         {options.map((option) => {
           const id = `${name}-${option.value}`;
           return (
             <label
               key={option.value}
               for={id}
-              class={`bg-bg has-checked:border-gr flex cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors ${error ? stateStyles.error : stateStyles.default}`}
+              class={`choice-pill ${error ? "error" : ""}`}
             >
               <input
                 id={id}
@@ -41,9 +38,12 @@ export function RadioGroup({
                 value={option.value}
                 checked={value === option.value}
                 onChange={onChange}
-                class="accent-gr cursor-pointer"
+                class="peer sr-only"
               />
-              <span>{option.label}</span>
+              <span class="choice-indicator rounded-full peer-checked:[&>span]:scale-100">
+                <span class="bg-bg h-1.5 w-1.5 scale-0 rounded-full transition-transform" />
+              </span>
+              <span class="truncate">{option.label}</span>
             </label>
           );
         })}
