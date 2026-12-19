@@ -5,9 +5,7 @@ import { Button } from "./Buttons";
 
 const SORT_OPTIONS = [
   { id: "relevance", label: "Relevance" },
-  { id: "distance", label: "Distance" },
   { id: "price", label: "Price" },
-  { id: "rating", label: "Top Rated" },
 ];
 
 export const PRICE_BRACKETS = [
@@ -38,7 +36,7 @@ export function FilterBox({
     selectedPriceBrackets.length > 0;
 
   return (
-    <aside class="bg-bg-2 text-tx border-ui-3 flex max-h-[calc(100vh-2rem)] w-full flex-col gap-3 overflow-y-auto rounded-2xl border p-4">
+    <aside class="bg-bg-2 text-tx border-ui-3 flex max-h-[calc(100vh-2rem)] w-full flex-col gap-3 overflow-y-auto rounded-3xl border p-4">
       <div class="flex items-center justify-between">
         <h2 class="text-xl font-bold">Filters</h2>
         {hasActiveFilters && (

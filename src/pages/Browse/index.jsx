@@ -1,57 +1,43 @@
-import { useState, useMemo } from "preact/hooks";
-import { Search } from "lucide-preact";
+import { useState, useMemo, useEffect } from "preact/hooks";
+import { fetchVendors } from "../../lib/vendors";
+
 import { TextField } from "../../components/TextField";
 import { RestaurantCard } from "../../components/RestaurantCard";
 import { FilterBox, PRICE_BRACKETS } from "../../components/FilterBox";
-import { IndividualRestaurant } from "../Individual Restaurant/IndividualRestaurant";
 
-const RESTAURANTS = [
-  {
-    id: 1,
-    name: "Gerai Kak Ani",
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNrRxAoEx1iVfVZQQSut4Hboxvfl15Hbo21SAeLdDWVtjm2xJSCDFzVWCp&s=10",
-    priceRange: "RM 8 – RM 18",
-    minPrice: 8,
-    distance: "1.2 km",
-    distanceKm: 1.2,
-    rating: 4.7,
-    category: "Nasi & Lauk",
-  },
-  {
-    id: 2,
-    name: "Depresso",
-    image:
-      "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/17/2e/32/72/kedai-kopi-malaya.jpg?w=1200&h=1200&s=1",
-    priceRange: "RM 6 – RM 16",
-    minPrice: 6,
-    distance: "450 m",
-    distanceKm: 0.45,
-    rating: 4.5,
-    category: "Cafe & Kopi",
-  },
-  {
-    id: 3,
-    name: "Dapur aumm sedap dho",
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAcjcku7Pt5QK_0ALrVMS-Q4lGYwV1bNiOFl841aGxDorRjqmzq9CuyN_k&s=10",
-    priceRange: "RM 15 – RM 32",
-    minPrice: 15,
-    distance: "2.8 km",
-    distanceKm: 2.8,
-    rating: 4.9,
-    category: "Grilled",
-  },
-];
-
-const CATEGORIES = ["Nasi & Lauk", "Cafe & Kopi", "Grilled"];
+import { Search } from "lucide-preact";
 
 export function Browse() {
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("relevance");
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedPriceBrackets, setSelectedPriceBrackets] = useState([]);
-  const [selected, setSelected] = useState(null);
+
+  const [restaurants, setRestaurants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchVendors();
+        if (!cancelled) setRestaurants(data);
+      } catch (err) {
+        if (!cancelled) setError(err.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const toggleCategory = (category) => {
     setSelectedCategories((prev) =>
@@ -75,8 +61,13 @@ export function Browse() {
     setSelectedPriceBrackets([]);
   };
 
+  const categories = useMemo(
+    () => [...new Set(restaurants.map((r) => r.category).filter(Boolean))],
+    [restaurants],
+  );
+
   const filteredRestaurants = useMemo(() => {
-    const filtered = RESTAURANTS.filter((r) => {
+    const filtered = restaurants.filter((r) => {
       const matchesCategory =
         selectedCategories.length === 0 ||
         selectedCategories.includes(r.category);
@@ -85,38 +76,30 @@ export function Browse() {
         selectedPriceBrackets.length === 0 ||
         selectedPriceBrackets.some((bracketId) => {
           const bracket = PRICE_BRACKETS.find((b) => b.id === bracketId);
-          const price = r.price ?? r.minPrice;
           return (
             bracket &&
-            typeof price === "number" &&
-            price >= bracket.min &&
-            price <= bracket.max
+            typeof r.minPrice === "number" &&
+            r.minPrice >= bracket.min &&
+            r.minPrice <= bracket.max
           );
         });
 
       const matchesQuery =
         r.name.toLowerCase().includes(query.toLowerCase()) ||
-        r.category.toLowerCase().includes(query.toLowerCase());
+        (r.category?.toLowerCase().includes(query.toLowerCase()) ?? false);
 
       return matchesCategory && matchesPrice && matchesQuery;
     });
 
     return [...filtered].sort((a, b) => {
-      if (sortBy === "distance") return a.distanceKm - b.distanceKm;
-      if (sortBy === "price") return a.minPrice - b.minPrice;
-      if (sortBy === "rating") return b.rating - a.rating;
+      if (sortBy === "price") {
+        if (a.minPrice === null) return 1;
+        if (b.minPrice === null) return -1;
+        return a.minPrice - b.minPrice;
+      }
       return 0;
     });
-  }, [query, sortBy, selectedCategories, selectedPriceBrackets]);
-
-  if (selected) {
-    return (
-      <IndividualRestaurant
-        restaurant={selected}
-        onBack={() => setSelected(null)}
-      />
-    );
-  }
+  }, [restaurants, query, sortBy, selectedCategories, selectedPriceBrackets]);
 
   return (
     <div class="flex flex-col gap-4">
@@ -130,7 +113,7 @@ export function Browse() {
       <div class="flex flex-col items-start gap-4 lg:flex-row">
         <div class="w-full shrink-0 lg:sticky lg:top-4 lg:w-72">
           <FilterBox
-            categories={CATEGORIES}
+            categories={categories}
             sortBy={sortBy}
             onSortChange={setSortBy}
             selectedCategories={selectedCategories}
@@ -152,7 +135,13 @@ export function Browse() {
             />
           </div>
 
-          {filteredRestaurants.length > 0 ? (
+          {loading ? (
+            <p class="text-tx-2 text-sm">Loading restaurants...</p>
+          ) : error ? (
+            <div class="border-ui-3 text-tx rounded-2xl border p-6 text-sm">
+              Failed to load restaurants: {error}
+            </div>
+          ) : filteredRestaurants.length > 0 ? (
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredRestaurants.map((restaurant) => (
                 <RestaurantCard
@@ -160,9 +149,7 @@ export function Browse() {
                   name={restaurant.name}
                   image={restaurant.image}
                   priceRange={restaurant.priceRange}
-                  distance={restaurant.distance}
-                  category={restaurant.category}
-                  onSelect={() => setSelected(restaurant)}
+                  category={restaurant.category ?? "Uncategorized"}
                 />
               ))}
             </div>
