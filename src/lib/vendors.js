@@ -13,6 +13,7 @@ const VENDOR_DETAIL_SELECT = `
   food_items (
     id,
     name,
+    image,
     category,
     description,
     price,

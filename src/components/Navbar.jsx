@@ -4,13 +4,11 @@ import { useLocation } from "preact-iso";
 import { ShoppingCart, Globe, Sun, Moon, User, LogIn } from "lucide-preact";
 
 import { Button } from "./Buttons";
-import { AuthModal } from "./AuthModal";
 import { useAuth } from "../context/AuthContext";
 
 export function Navbar() {
   const { url } = useLocation();
 
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem("theme");
     return saved
@@ -23,7 +21,7 @@ export function Navbar() {
     localStorage.setItem("theme", isDark ? "dark" : "light");
   }, [isDark]);
 
-  const { user } = useAuth();
+  const { user, openAuthModal } = useAuth();
   const username = user?.user_metadata?.username;
 
   return (
@@ -55,7 +53,7 @@ export function Navbar() {
               <User class="navbar-btn-icon" />
             </a>
           ) : (
-            <Button type="button" onClick={() => setIsLoginOpen(true)}>
+            <Button type="button" onClick={openAuthModal}>
               <LogIn class="navbar-btn-icon sm:hidden" />
               <span class="hidden sm:inline">Login/Register</span>
             </Button>
@@ -71,10 +69,6 @@ export function Navbar() {
               <Moon class="navbar-btn-icon" />
             )}
           </Button>
-          <AuthModal
-            isOpen={isLoginOpen}
-            onClose={() => setIsLoginOpen(false)}
-          />
         </div>
       </nav>
     </header>

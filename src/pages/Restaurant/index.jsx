@@ -1,17 +1,30 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { fetchVendorById } from "../../lib/vendors";
+import { useCart } from "../../context/CartContext";
 import { useLocation } from "preact-iso";
 
 import { NotFound } from "../_404";
 
 import { Button } from "../../components/Buttons";
+import { TextField } from "../../components/TextField";
 
-import { ArrowLeft } from "lucide-preact";
+import { ArrowLeft, Search } from "lucide-preact";
+
+import { FoodCard } from "../../components/FoodCard";
 
 export function Restaurant({ id }) {
+  const {
+    byItemId: cartByItem,
+    busyItemId,
+    error: cartError,
+    increment,
+    decrement,
+  } = useCart();
   const [vendor, setVendor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState("name");
 
   const { route } = useLocation();
 
@@ -37,13 +50,31 @@ export function Restaurant({ id }) {
     };
   }, [id]);
 
+  const filteredItems = useMemo(() => {
+    const q = query.toLowerCase();
+    const filtered = (vendor?.food_items ?? []).filter((item) => {
+      if (!item.is_available) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        (item.category?.toLowerCase().includes(q) ?? false) ||
+        (item.description?.toLowerCase().includes(q) ?? false)
+      );
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "price") {
+        return Number(a.price) - Number(b.price);
+      }
+      return a.name.localeCompare(b.name);
+    });
+  }, [vendor, query, sortBy]);
+
   if (loading) return <p class="text-tx-2 text-sm">Loading...</p>;
   if (error || !vendor) return <NotFound />;
 
-  const items = (vendor.food_items ?? []).filter((i) => i.is_available);
-
   return (
-    <div class="mx-auto flex max-w-4xl flex-col gap-4">
+    <div class="mx-auto flex max-w-6xl flex-col gap-4">
       <div class="bg-bg-2 relative h-64 w-full overflow-hidden rounded-3xl">
         {vendor.images && (
           <img
@@ -70,17 +101,63 @@ export function Restaurant({ id }) {
         </span>
       </div>
 
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <div key={item.id} class="border-ui-3 rounded-2xl border p-4">
-            <h2 class="font-semibold">{item.name}</h2>
-            {item.description && (
-              <p class="text-tx-2 text-sm">{item.description}</p>
-            )}
-            <p class="mt-2 font-medium">${Number(item.price).toFixed(2)}</p>
-          </div>
-        ))}
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="relative min-w-0 flex-1">
+          <Search
+            size={15}
+            class="text-tx-2 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+          />
+          <TextField
+            id="menu-search"
+            value={query}
+            onInput={(e) => setQuery(e.currentTarget.value)}
+            placeholder="Search"
+            class="pl-8"
+          />
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <Button
+            variant={sortBy === "name" ? "primary" : "secondary"}
+            class="text-sm"
+            onClick={() => setSortBy("name")}
+          >
+            Name
+          </Button>
+          <Button
+            variant={sortBy === "price" ? "primary" : "secondary"}
+            class="text-sm"
+            onClick={() => setSortBy("price")}
+          >
+            Price
+          </Button>
+        </div>
       </div>
+
+      {cartError && <p class="text-re text-sm">{cartError}</p>}
+
+      {filteredItems.length > 0 ? (
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {filteredItems.map((item) => (
+            <FoodCard
+              key={item.id}
+              name={item.name}
+              description={item.description}
+              image={item.image}
+              category={item.category}
+              price={item.price}
+              quantity={cartByItem[item.id]?.quantity ?? 0}
+              busy={busyItemId === item.id}
+              onIncrement={() => increment(item.id)}
+              onDecrement={() => decrement(item.id)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="border-ui-3 text-tx flex items-center gap-2 rounded-2xl border p-6 text-sm">
+          <Search class="h-4 w-4" />
+          <span>No items match your search.</span>
+        </div>
+      )}
     </div>
   );
 }
