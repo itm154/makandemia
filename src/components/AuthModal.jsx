@@ -59,10 +59,17 @@ export function AuthModal({ isOpen, onClose }) {
 
   const handleSignUp = async (event) => {
     event.preventDefault();
+
+    if(!username.trim()){
+      setError("Please enter your username.");
+      return;
+    }
+
     if (passwordMismatch || passwordInvalid) return;
 
     setError("");
     setLoading(true);
+
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
@@ -82,6 +89,7 @@ export function AuthModal({ isOpen, onClose }) {
     }
 
     handleClose();
+    alert("Registration successful! Please check your email for confirmation.")
   };
 
   useEffect(() => {
