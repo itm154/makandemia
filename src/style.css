@@ -112,7 +112,7 @@
   .text-input {
     background-color: var(--theme-bg);
     padding: 0.5rem 0.75rem;
-    border-radius: 2rem;
+    border-radius: 1rem;
   }
 
   .btn {
