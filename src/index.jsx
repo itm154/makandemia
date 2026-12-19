@@ -5,7 +5,7 @@ import { AuthProvider } from "./context/AuthContext.jsx";
 import { Browse } from "./pages/Browse/index.jsx";
 import { Profile } from "./pages/Profile/index.jsx";
 import { Cart } from "./pages/Cart/index.jsx";
-import { VendorTest } from "./pages/VendorTest/index.jsx";
+import { Restaurant } from "./pages/Restaurant/index.jsx";
 
 import { Navbar } from "./components/Navbar.jsx";
 import { NotFound } from "./pages/_404.jsx";
@@ -24,9 +24,7 @@ export function App() {
             <Route path="/index.html" component={Browse} />
             <Route path="/profile" component={Profile} />
             <Route path="/cart" component={Cart} />
-            {import.meta.env.DEV && (
-              <Route path="/vendor-test" component={VendorTest} />
-            )}
+            <Route path="/restaurant/:id" component={Restaurant} />
             <Route default component={NotFound} />
           </Router>
         </main>

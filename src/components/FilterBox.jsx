@@ -1,11 +1,13 @@
 import { useState } from "preact/hooks";
 import { Search, RotateCcw } from "lucide-preact";
 import { TextField } from "./TextField";
+import { RadioGroup } from "./RadioGroup";
+import { Checkbox } from "./Checkbox";
 import { Button } from "./Buttons";
 
 const SORT_OPTIONS = [
-  { id: "relevance", label: "Relevance" },
-  { id: "price", label: "Price" },
+  { value: "relevance", label: "Relevance" },
+  { value: "price", label: "Price" },
 ];
 
 export const PRICE_BRACKETS = [
@@ -36,9 +38,9 @@ export function FilterBox({
     selectedPriceBrackets.length > 0;
 
   return (
-    <aside class="bg-bg-2 text-tx border-ui-3 flex max-h-[calc(100vh-2rem)] w-full flex-col gap-3 overflow-y-auto rounded-3xl border p-4">
+    <aside class="card flex max-h-[calc(100vh-2rem)] w-full flex-col gap-3 overflow-y-auto p-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-xl font-bold">Filters</h2>
+        <h1 class="text-2xl font-bold">Filters</h1>
         {hasActiveFilters && (
           <button
             type="button"
@@ -52,31 +54,22 @@ export function FilterBox({
       </div>
 
       {/* Sort By */}
-      <section class="bg-bg flex flex-col gap-3 rounded-xl p-4">
-        <h3 class="text-xl font-semibold">Sort by</h3>
-        <div class="flex flex-col gap-2.5">
-          {SORT_OPTIONS.map((option) => (
-            <label
-              key={option.id}
-              class="flex cursor-pointer items-center gap-2.5 text-sm font-medium select-none"
-            >
-              <input
-                type="radio"
-                name="sort-by"
-                value={option.id}
-                checked={sortBy === option.id}
-                onChange={() => onSortChange(option.id)}
-                class="accent-or h-4 w-4 cursor-pointer"
-              />
-              <span>{option.label}</span>
-            </label>
-          ))}
-        </div>
+      <section class="flex flex-col gap-2">
+        <h3 class="text-lg font-semibold">Sort by</h3>
+        <RadioGroup
+          name="sort-by"
+          columns={1}
+          options={SORT_OPTIONS}
+          value={sortBy}
+          onChange={(e) => onSortChange(e.currentTarget.value)}
+        />
       </section>
 
+      <hr class="border-ui-3" />
+
       {/* Category */}
-      <section class="bg-bg flex flex-col gap-3 rounded-xl p-4">
-        <h3 class="text-xl font-semibold">Category</h3>
+      <section class="flex flex-col gap-2">
+        <h3 class="text-lg font-semibold">Category</h3>
 
         <div class="relative">
           <Search
@@ -88,48 +81,42 @@ export function FilterBox({
             value={categorySearch}
             onInput={(e) => setCategorySearch(e.currentTarget.value)}
             placeholder="Search"
-            class="pl-8"
+            class="pl-9"
           />
         </div>
 
-        <div class="flex max-h-48 flex-col gap-2.5 overflow-y-auto pr-1">
+        <div class="flex max-h-48 flex-col gap-2 overflow-y-auto pr-1">
           {visibleCategories.length > 0 ? (
-            visibleCategories.map((cat) => {
-              const checked = selectedCategories.includes(cat);
-              return (
-                <label
-                  key={cat}
-                  class="flex cursor-pointer items-center gap-2.5 text-sm font-medium select-none"
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggleCategory(cat)}
-                    class="accent-or h-4 w-4 cursor-pointer rounded"
-                  />
-                  <span>{cat}</span>
-                </label>
-              );
-            })
+            visibleCategories.map((cat) => (
+              <Checkbox
+                key={cat}
+                id={`category-${cat}`}
+                label={cat}
+                checked={selectedCategories.includes(cat)}
+                onChange={() => onToggleCategory(cat)}
+              />
+            ))
           ) : (
             <p class="text-tx-2 py-2 text-xs">No matching categories</p>
           )}
         </div>
       </section>
 
+      <hr class="border-ui-3" />
+
       {/* Fixed Price Brackets */}
-      <section class="flex flex-col gap-2.5 px-1">
-        <h3 class="text-xl font-semibold">Price</h3>
-        <div class="flex flex-col gap-2">
+      <section class="flex flex-col gap-3">
+        <h3 class="text-lg font-semibold">Price</h3>
+        <div class="grid grid-cols-3 gap-2">
           {PRICE_BRACKETS.map((bracket) => {
             const active = selectedPriceBrackets.includes(bracket.id);
             return (
               <Button
                 key={bracket.id}
                 type="button"
-                variant={active ? "secondary" : "primary"}
+                variant={active ? "primary" : "secondary"}
                 onClick={() => onTogglePriceBracket(bracket.id)}
-                class="rounded-xl"
+                class="w-full"
               >
                 {bracket.label}
               </Button>

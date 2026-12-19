@@ -3,6 +3,7 @@ import { PasswordChecklist } from "../../components/PasswordChecklist";
 import { TextField } from "../../components/TextField";
 import { TextArea } from "../../components/TextArea";
 import { RadioGroup } from "../../components/RadioGroup";
+import { VendorForm } from "../../components/VendorForm";
 
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
@@ -21,7 +22,7 @@ const ROLE_OPTIONS = [
 ];
 
 export function Profile() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, role: userRole, loading: authLoading } = useAuth();
 
   const [email, setEmail] = useState("");
   const [username, setUserName] = useState("");
@@ -147,7 +148,7 @@ export function Profile() {
       <form onSubmit={handleUpdateProfile} class="flex flex-col gap-4">
         <h1 class="text-4xl">My profile</h1>
         <RadioGroup
-          label="Role:"
+          label="I am a:"
           name="role"
           options={ROLE_OPTIONS}
           value={role}
@@ -206,6 +207,7 @@ export function Profile() {
         <LogOut />
         Log out
       </Button>
+      {userRole === "vendor" ? <VendorForm /> : <></>}
     </div>
   );
 }

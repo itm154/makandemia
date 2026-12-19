@@ -6,6 +6,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
+  const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,9 +24,31 @@ export function AuthProvider({ children }) {
     return () => subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) {
+      setRole(null);
+      return;
+    }
+
+    let cancelled = false;
+    supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", userId)
+      .single()
+      .then(({ data }) => {
+        if (!cancelled) setRole(data?.role ?? null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user?.id]);
+
   return (
     <AuthContext.Provider
-      value={{ session, user: session?.user ?? null, loading }}
+      value={{ session, user: session?.user ?? null, role, loading }}
     >
       {children}
     </AuthContext.Provider>

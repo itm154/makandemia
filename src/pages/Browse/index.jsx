@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "preact/hooks";
+import { useLocation } from "preact-iso";
 import { fetchVendors } from "../../lib/vendors";
 
 import { TextField } from "../../components/TextField";
@@ -16,6 +17,8 @@ export function Browse() {
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const { route } = useLocation();
 
   useEffect(() => {
     let cancelled = false;
@@ -103,13 +106,6 @@ export function Browse() {
 
   return (
     <div class="flex flex-col gap-4">
-      <div class="flex flex-col gap-1">
-        <h1 class="text-2xl font-bold">Browse Restaurants</h1>
-        <p class="text-tx-2 text-sm">
-          Pick a place to view menu items and order.
-        </p>
-      </div>
-
       <div class="flex flex-col items-start gap-4 lg:flex-row">
         <div class="w-full shrink-0 lg:sticky lg:top-4 lg:w-72">
           <FilterBox
@@ -125,13 +121,17 @@ export function Browse() {
         </div>
 
         <div class="flex min-w-0 flex-1 flex-col gap-4">
-          <div class="w-full sm:max-w-xs">
+          <div class="relative">
+            <Search
+              size={15}
+              class="text-tx-2 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+            />
             <TextField
-              id="restaurant-search"
-              label="Search:"
-              type="text"
+              id="category-search"
               value={query}
               onInput={(e) => setQuery(e.currentTarget.value)}
+              placeholder="Search"
+              class="pl-8"
             />
           </div>
 
@@ -150,6 +150,7 @@ export function Browse() {
                   image={restaurant.image}
                   priceRange={restaurant.priceRange}
                   category={restaurant.category ?? "Uncategorized"}
+                  onSelect={() => route(`/restaurant/${restaurant.id}`)}
                 />
               ))}
             </div>

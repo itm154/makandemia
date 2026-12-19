@@ -1,8 +1,3 @@
-const stateStyles = {
-  default: "border-1 border-ui-3",
-  error: "border-1 border-re",
-};
-
 export function TextArea({
   label = "",
   error = "",
@@ -21,7 +16,7 @@ export function TextArea({
       <textarea
         id={id}
         rows={rows}
-        class={`${className} text-input resize-y ${error ? stateStyles.error : stateStyles.default}`}
+        class={`${className} text-input resize-y`}
         aria-invalid={!!error}
         {...props}
       />

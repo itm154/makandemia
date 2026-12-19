@@ -3,7 +3,24 @@ import { supabase } from "./supabase";
 const VENDOR_BUCKET =
   import.meta.env.VITE_SUPABASE_VENDOR_BUCKET || "vendor_images";
 
-export function formatPriceRange(foodItems = []) {
+const VENDOR_DETAIL_SELECT = `
+  id,
+  user_id,
+  name,
+  address,
+  category,
+  images,
+  food_items (
+    id,
+    name,
+    category,
+    description,
+    price,
+    is_available
+  )
+`;
+
+export function getPriceRange(foodItems = []) {
   const prices = foodItems
     .filter((item) => item.is_available)
     .map((item) => Number(item.price));
@@ -16,35 +33,10 @@ export function formatPriceRange(foodItems = []) {
   const maxPrice = Math.max(...prices);
   const priceRange =
     minPrice === maxPrice
-      ? `$${minPrice.toFixed(2)}`
-      : `$${minPrice.toFixed(2)} - $${maxPrice.toFixed(2)}`;
+      ? `RM${minPrice.toFixed(2)}`
+      : `RM${minPrice.toFixed(2)} - RM${maxPrice.toFixed(2)}`;
 
   return { minPrice, maxPrice, priceRange };
-}
-
-export async function fetchVendors() {
-  const { data, error } = await supabase.from("vendors").select(`
-    id,
-    name,
-    address,
-    category,
-    images,
-    food_items (
-      price,
-      is_available
-    )
-  `);
-
-  if (error) throw error;
-
-  return (data ?? []).map((v) => ({
-    id: v.id,
-    name: v.name,
-    image: v.images,
-    category: v.category,
-    address: v.address,
-    ...formatPriceRange(v.food_items),
-  }));
 }
 
 async function optimizeImage(file, { maxSize = 1024, quality = 0.8 } = {}) {
@@ -68,20 +60,51 @@ async function optimizeImage(file, { maxSize = 1024, quality = 0.8 } = {}) {
   }
 }
 
-export async function uploadVendorImage(userId, file) {
-  const optimized = await optimizeImage(file);
-  const ext =
-    optimized.type === "image/webp" ? "webp" : file.name.split(".").pop();
-  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-
-  const { error } = await supabase.storage
-    .from(VENDOR_BUCKET)
-    .upload(path, optimized, { contentType: optimized.type || file.type });
+export async function fetchVendors() {
+  const { data, error } = await supabase.from("vendors").select(`
+    id,
+    name,
+    address,
+    category,
+    images,
+    food_items (
+      price,
+      is_available
+    )
+  `);
 
   if (error) throw error;
 
-  const { data } = supabase.storage.from(VENDOR_BUCKET).getPublicUrl(path);
-  return data.publicUrl;
+  return (data ?? []).map((v) => ({
+    id: v.id,
+    name: v.name,
+    image: v.images,
+    category: v.category,
+    address: v.address,
+    ...getPriceRange(v.food_items),
+  }));
+}
+
+export async function fetchVendorById(id) {
+  const { data, error } = await supabase
+    .from("vendors")
+    .select(VENDOR_DETAIL_SELECT)
+    .eq("id", id)
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchVendorByUserId(user_id) {
+  const { data, error } = await supabase
+    .from("vendors")
+    .select(VENDOR_DETAIL_SELECT)
+    .eq("user_id", user_id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
 }
 
 export async function createVendor({
@@ -105,4 +128,37 @@ export async function createVendor({
 
   if (error) throw error;
   return data;
+}
+
+export async function updateVendor(id, updates) {
+  const { data, error } = await supabase
+    .from("vendors")
+    .update(updates)
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteVendor(id) {
+  const { error } = await supabase.from("vendors").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function uploadVendorImage(userId, file) {
+  const optimized = await optimizeImage(file);
+  const ext =
+    optimized.type === "image/webp" ? "webp" : file.name.split(".").pop();
+  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from(VENDOR_BUCKET)
+    .upload(path, optimized, { contentType: optimized.type || file.type });
+
+  if (error) throw error;
+
+  const { data } = supabase.storage.from(VENDOR_BUCKET).getPublicUrl(path);
+  return data.publicUrl;
 }
