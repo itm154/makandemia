@@ -7,6 +7,7 @@ CREATE
 OR REPLACE FUNCTION public.add_food_item(
     p_name TEXT,
     p_price NUMERIC,
+    p_image TEXT,
     p_category TEXT DEFAULT NULL,
     p_description TEXT DEFAULT NULL
 ) RETURNS UUID LANGUAGE plpgsql SECURITY INVOKER
@@ -47,6 +48,11 @@ OR p_price > 99999999.99 THEN RAISE EXCEPTION 'Invalid food price';
 
 END IF;
 
+IF p_image IS NULL
+OR trim(p_image) = '' THEN RAISE EXCEPTION 'Food image is required';
+
+END IF;
+
 IF length(p_category) > 120 THEN RAISE EXCEPTION 'Category is too long';
 
 END IF;
@@ -56,6 +62,7 @@ INSERT INTO
         vendor_id,
         name,
         price,
+        image,
         category,
         description
     )
@@ -64,6 +71,7 @@ VALUES
         v_vendor_id,
         trim(p_name),
         p_price,
+        trim(p_image),
         p_category,
         p_description
     )
@@ -90,6 +98,7 @@ OR REPLACE FUNCTION public.get_food_items(
     category TEXT,
     description TEXT,
     price NUMERIC,
+    image TEXT,
     is_available BOOLEAN
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
@@ -109,6 +118,7 @@ SELECT
     f.category::TEXT,
     f.description,
     f.price,
+    f.image,
     f.is_available
 FROM
     public.food_items f
@@ -141,6 +151,7 @@ OR REPLACE FUNCTION public.update_food_item(
     p_price NUMERIC,
     p_category TEXT DEFAULT NULL,
     p_description TEXT DEFAULT NULL,
+    p_image TEXT DEFAULT NULL,
     p_is_available BOOLEAN DEFAULT NULL
 ) RETURNS UUID LANGUAGE plpgsql SECURITY INVOKER
 SET
@@ -176,6 +187,7 @@ SET
     price = p_price,
     category = COALESCE(p_category, f.category),
     description = COALESCE(p_description, f.description),
+    image = COALESCE(NULLIF(trim(p_image), ''), f.image),
     is_available = COALESCE(p_is_available, f.is_available)
 WHERE
     f.id = p_item_id
@@ -257,20 +269,27 @@ FROM
 
 GRANT
 UPDATE
-    (name, price, category, description, is_available) ON public.food_items TO authenticated;
+    (
+        name,
+        price,
+        category,
+        description,
+        image,
+        is_available
+    ) ON public.food_items TO authenticated;
 
-REVOKE EXECUTE ON FUNCTION public.add_food_item(TEXT, NUMERIC, TEXT, TEXT),
+REVOKE EXECUTE ON FUNCTION public.add_food_item(TEXT, NUMERIC, TEXT, TEXT, TEXT),
 public.get_food_items(UUID, BOOLEAN),
-public.update_food_item(UUID, TEXT, NUMERIC, TEXT, TEXT, BOOLEAN),
+public.update_food_item(UUID, TEXT, NUMERIC, TEXT, TEXT, TEXT, BOOLEAN),
 public.remove_food_item(UUID)
 FROM
     PUBLIC,
     anon,
     authenticated;
 
-GRANT EXECUTE ON FUNCTION public.add_food_item(TEXT, NUMERIC, TEXT, TEXT),
+GRANT EXECUTE ON FUNCTION public.add_food_item(TEXT, NUMERIC, TEXT, TEXT, TEXT),
 public.get_food_items(UUID, BOOLEAN),
-public.update_food_item(UUID, TEXT, NUMERIC, TEXT, TEXT, BOOLEAN),
+public.update_food_item(UUID, TEXT, NUMERIC, TEXT, TEXT, TEXT, BOOLEAN),
 public.remove_food_item(UUID) TO authenticated;
 
 COMMIT;
