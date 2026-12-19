@@ -6,6 +6,7 @@ import { Browse } from "./pages/Browse/index.jsx";
 import { Profile } from "./pages/Profile/index.jsx";
 import { Cart } from "./pages/Cart/index.jsx";
 import { Restaurant } from "./pages/Restaurant/index.jsx";
+import { Receipts } from "./pages/Receipts/index.jsx"; //added Receipts index.jsx to the main index.jsx file so that it can be accessed from the main page.
 
 import { Navbar } from "./components/Navbar.jsx";
 import { NotFound } from "./pages/_404.jsx";
@@ -25,6 +26,7 @@ export function App() {
             <Route path="/profile" component={Profile} />
             <Route path="/cart" component={Cart} />
             <Route path="/restaurant/:id" component={Restaurant} />
+            <Route path="/receipts" component={Receipts} />
             <Route default component={NotFound} />
           </Router>
         </main>

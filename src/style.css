@@ -275,4 +275,30 @@
       width: calc(100% - 2rem);
     }
   }
+
+  @media print {
+  html:has(.receipt-printing),
+  body:has(.receipt-printing) {
+    background: white !important;
+    color: black !important;
+  }
+
+  #app:has(.receipt-printing) > header {
+    display: none !important;
+  }
+
+  .receipts-page > :not(.receipt-printing) {
+    display: none !important;
+  }
+
+  .receipt-printing {
+    background: white !important;
+    color: black !important;
+    border: none !important;
+  }
+
+  .receipt-printing * {
+    color: black !important;
+  }
+}
 }

@@ -1,7 +1,8 @@
+import logo from "../assets/logo.png";
 import { useEffect, useState } from "preact/hooks";
 
 import { useLocation } from "preact-iso";
-import { ShoppingCart, Globe, Sun, Moon, User, LogIn } from "lucide-preact";
+import { ShoppingCart, Globe, Sun, Moon, User, LogIn, ReceiptText} from "lucide-preact";
 
 import { Button } from "./Buttons";
 import { AuthModal } from "./AuthModal";
@@ -37,10 +38,28 @@ export function Navbar() {
             <Globe class="navbar-btn-icon" />
             <span class="hidden sm:inline">Browse</span>
           </a>
+          {user && (
+            <a
+              href="/receipts"
+              aria-lael="Receipts"
+              className={url === "/receipts" ? "navbar-btn active" : "navbar-btn"}
+              >
+                <ReceiptText class="navbar-btn-icon" />
+                <span class="hidden sm:inline">Receipts</span>
+              </a>
+          )}
         </div>
-        <h1 class="pointer-events-none absolute left-1/2 -translate-x-1/2 truncate px-2 text-base select-none sm:px-3 sm:text-lg">
-          Makandemia
+
+        <h1 class="flex min-w-0 flex-1 items-center justify-center gap-2 px-2 text-base select-none sm:text-lg">
+          <img
+            src={logo}
+            alt=""
+            class="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10"
+          />
+
+          <span class="truncate">Makandemia</span>
         </h1>
+
         <div class="flex flex-row items-center gap-1 sm:gap-2">
           <a
             href="/cart"
