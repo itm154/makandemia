@@ -1,4 +1,3 @@
--- 1. Helper functions
 CREATE
 OR REPLACE FUNCTION public.current_user_role () RETURNS user_role language SQL stable SECURITY DEFINER
 SET
@@ -83,7 +82,6 @@ LIMIT
 $$
 ;
 
--- 2. Enable RLS on all tables
 ALTER TABLE
     public.profiles enable ROW LEVEL SECURITY;
 
@@ -111,7 +109,6 @@ ALTER TABLE
 ALTER TABLE
     public.transaction_items enable ROW LEVEL SECURITY;
 
--- 3. profiles (prototype: users can change non-admin roles on their own row)
 DROP policy IF EXISTS "Public profiles are viewable by everyone" ON public.profiles;
 
 DROP policy IF EXISTS "Users can update their own profile" ON public.profiles;
@@ -146,7 +143,6 @@ DROP policy IF EXISTS "profiles_delete_admin" ON public.profiles;
 
 CREATE policy "profiles_delete_admin" ON public.profiles FOR DELETE TO authenticated USING (public.is_admin ());
 
--- 4. vendors
 DROP policy IF EXISTS "Public vendors are viewable by everyone" ON public.vendors;
 
 DROP policy IF EXISTS "vendors_select_public" ON public.vendors;
@@ -190,7 +186,6 @@ CREATE policy "vendors_delete_own_or_admin" ON public.vendors FOR DELETE TO auth
     OR public.is_admin ()
 );
 
--- 5. food_items
 DROP policy IF EXISTS "Public food_items are viewable by everyone" ON public.food_items;
 
 DROP policy IF EXISTS "food_items_select_public" ON public.food_items;
@@ -238,7 +233,6 @@ CREATE policy "food_items_delete_vendor_or_admin" ON public.food_items FOR DELET
     OR public.is_admin ()
 );
 
--- 6. vendor_timeslots
 DROP policy IF EXISTS "vendor_timeslots_select_public" ON public.vendor_timeslots;
 
 CREATE policy "vendor_timeslots_select_public" ON public.vendor_timeslots FOR
@@ -278,7 +272,6 @@ CREATE policy "vendor_timeslots_delete_vendor_or_admin" ON public.vendor_timeslo
     OR public.is_admin ()
 );
 
--- 7. riders
 DROP policy IF EXISTS "riders_select_own_or_admin" ON public.riders;
 
 CREATE policy "riders_select_own_or_admin" ON public.riders FOR
@@ -317,7 +310,6 @@ DROP policy IF EXISTS "riders_delete_admin" ON public.riders;
 
 CREATE policy "riders_delete_admin" ON public.riders FOR DELETE TO authenticated USING (public.is_admin ());
 
--- 8. carts & cart_items
 DROP policy IF EXISTS "carts_all_own_or_admin" ON public.carts;
 
 DROP policy IF EXISTS "carts_select_own_or_admin" ON public.carts;
@@ -406,7 +398,6 @@ CREATE policy "cart_items_delete_own_or_admin" ON public.cart_items FOR DELETE T
     OR public.is_admin ()
 );
 
--- 9. transactions (order creation, totals, and rider claiming belong in SECURITY DEFINER RPCs)
 DROP policy IF EXISTS "transactions_select_scoped" ON public.transactions;
 
 CREATE policy "transactions_select_scoped" ON public.transactions FOR
@@ -452,7 +443,6 @@ DROP policy IF EXISTS "transactions_delete_admin" ON public.transactions;
 
 CREATE policy "transactions_delete_admin" ON public.transactions FOR DELETE TO authenticated USING (public.is_admin ());
 
--- 10. transaction_items
 DROP policy IF EXISTS "transaction_items_select_scoped" ON public.transaction_items;
 
 CREATE policy "transaction_items_select_scoped" ON public.transaction_items FOR
@@ -494,7 +484,6 @@ DROP policy IF EXISTS "transaction_items_delete_admin" ON public.transaction_ite
 
 CREATE policy "transaction_items_delete_admin" ON public.transaction_items FOR DELETE TO authenticated USING (public.is_admin ());
 
--- 11. vendor_images bucket
 DROP policy IF EXISTS "vendor_images_insert_own_folder" ON STORAGE.objects;
 
 CREATE policy "vendor_images_insert_own_folder" ON STORAGE.objects FOR
@@ -532,7 +521,6 @@ CREATE policy "vendor_images_delete_own_folder" ON STORAGE.objects FOR DELETE TO
     )
 );
 
--- 12. food_images bucket
 DROP policy IF EXISTS "food_images_insert_vendor_or_admin" ON STORAGE.objects;
 
 DROP policy IF EXISTS "food_images_insert_vendor" ON STORAGE.objects;

@@ -1,8 +1,6 @@
--- Checkout management
 BEGIN
 ;
 
--- Pickup checkout
 CREATE
 OR REPLACE FUNCTION public.checkout_pickup(p_cart_id UUID, p_request_id UUID) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
 SET
@@ -29,28 +27,12 @@ IF p_request_id IS NULL THEN RAISE EXCEPTION 'Request ID is required';
 END IF;
 
 SELECT
-    vendor_id INTO v_vendor_id
-FROM
-    public.carts
-WHERE
-    id = p_cart_id
-    AND user_id = v_user_id FOR
-UPDATE
-;
-
-IF NOT FOUND THEN RAISE EXCEPTION 'Cart not found or access denied';
-
-END IF;
-
--- Check for existing order
-SELECT
     id INTO v_transaction_id
 FROM
     public.transactions
 WHERE
     id = p_request_id
     AND user_id = v_user_id
-    AND vendor_id = v_vendor_id
     AND order_type = 'pickup'
     AND scheduling_type = 'asap';
 
@@ -66,6 +48,20 @@ IF EXISTS (
     WHERE
         id = p_request_id
 ) THEN RAISE EXCEPTION 'Request ID already used for a different order';
+
+END IF;
+
+SELECT
+    vendor_id INTO v_vendor_id
+FROM
+    public.carts
+WHERE
+    id = p_cart_id
+    AND user_id = v_user_id FOR
+UPDATE
+;
+
+IF NOT FOUND THEN RAISE EXCEPTION 'Cart not found or access denied';
 
 END IF;
 
@@ -108,7 +104,6 @@ FROM
 WHERE
     ci.cart_id = p_cart_id;
 
--- Save order
 INSERT INTO
     public.transactions (
         id,
@@ -156,7 +151,6 @@ FROM
 WHERE
     ci.cart_id = p_cart_id;
 
--- Clear cart
 DELETE FROM
     public.cart_items
 WHERE
@@ -176,7 +170,6 @@ END;
 $$
 ;
 
--- Delivery checkout
 CREATE
 OR REPLACE FUNCTION public.checkout_delivery(
     p_cart_id UUID,
@@ -212,30 +205,15 @@ OR trim(p_delivery_address) = '' THEN RAISE EXCEPTION 'Delivery address is requi
 END IF;
 
 SELECT
-    vendor_id INTO v_vendor_id
-FROM
-    public.carts
-WHERE
-    id = p_cart_id
-    AND user_id = v_user_id FOR
-UPDATE
-;
-
-IF NOT FOUND THEN RAISE EXCEPTION 'Cart not found or access denied';
-
-END IF;
-
--- Check for existing order
-SELECT
     id INTO v_transaction_id
 FROM
     public.transactions
 WHERE
     id = p_request_id
     AND user_id = v_user_id
-    AND vendor_id = v_vendor_id
     AND order_type = 'delivery'
-    AND scheduling_type = 'asap';
+    AND scheduling_type = 'asap'
+    AND delivery_address = trim(p_delivery_address);
 
 IF FOUND THEN RETURN v_transaction_id;
 
@@ -249,6 +227,20 @@ IF EXISTS (
     WHERE
         id = p_request_id
 ) THEN RAISE EXCEPTION 'Request ID already used for a different order';
+
+END IF;
+
+SELECT
+    vendor_id INTO v_vendor_id
+FROM
+    public.carts
+WHERE
+    id = p_cart_id
+    AND user_id = v_user_id FOR
+UPDATE
+;
+
+IF NOT FOUND THEN RAISE EXCEPTION 'Cart not found or access denied';
 
 END IF;
 
@@ -291,7 +283,6 @@ FROM
 WHERE
     ci.cart_id = p_cart_id;
 
--- Save order
 INSERT INTO
     public.transactions (
         id,
@@ -341,7 +332,6 @@ FROM
 WHERE
     ci.cart_id = p_cart_id;
 
--- Clear cart
 DELETE FROM
     public.cart_items
 WHERE
@@ -361,7 +351,6 @@ END;
 $$
 ;
 
--- Transaction history
 CREATE
 OR REPLACE FUNCTION public.get_transaction_history() RETURNS TABLE (
     transaction_id UUID,
@@ -404,7 +393,6 @@ END;
 $$
 ;
 
--- Transaction details
 CREATE
 OR REPLACE FUNCTION public.get_transaction_details(p_transaction_id UUID) RETURNS TABLE (
     item_id UUID,
@@ -451,7 +439,6 @@ END;
 $$
 ;
 
--- Permissions
 GRANT
 SELECT
     ON public.transactions,

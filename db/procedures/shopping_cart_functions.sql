@@ -1,8 +1,6 @@
--- Shopping Cart module
 BEGIN
 ;
 
--- Ensure composite unique constraints required by ON CONFLICT
 DO
 $$
 BEGIN
@@ -45,7 +43,6 @@ END;
 $$
 ;
 
--- Add available item to cart
 CREATE
 OR REPLACE FUNCTION public.add_to_cart(
     p_item_id UUID,
@@ -110,7 +107,8 @@ END;
 $$
 ;
 
--- List all items across cart
+DROP FUNCTION IF EXISTS public.get_cart();
+
 CREATE
 OR REPLACE FUNCTION public.get_cart() RETURNS TABLE (
     cart_id UUID,
@@ -119,9 +117,11 @@ OR REPLACE FUNCTION public.get_cart() RETURNS TABLE (
     vendor_id UUID,
     vendor_name TEXT,
     food_name TEXT,
+    image TEXT,
     price NUMERIC,
     quantity INT,
-    subtotal NUMERIC
+    subtotal NUMERIC,
+    is_available BOOLEAN
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
     search_path = '' AS
@@ -139,9 +139,11 @@ SELECT
     v.id,
     v.name,
     f.name,
+    f.image,
     f.price,
     ci.quantity,
-    f.price * ci.quantity
+    f.price * ci.quantity,
+    f.is_available
 FROM
     public.carts c
     JOIN public.cart_items ci ON c.id = ci.cart_id
@@ -155,7 +157,6 @@ END;
 $$
 ;
 
--- Set item's quantity to absolute positive integer
 CREATE
 OR REPLACE FUNCTION public.update_cart_quantity(p_cart_item_id UUID, p_quantity INT) RETURNS INT LANGUAGE plpgsql SECURITY INVOKER
 SET
@@ -215,7 +216,6 @@ END;
 $$
 ;
 
--- Delete one item from cart, not the food listing.
 CREATE
 OR REPLACE FUNCTION public.remove_from_cart(p_cart_item_id UUID) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY INVOKER
 SET
@@ -268,7 +268,6 @@ END;
 $$
 ;
 
--- Calculate subtotal of food
 CREATE
 OR REPLACE FUNCTION public.calculate_cart_subtotal(p_cart_id UUID) RETURNS NUMERIC LANGUAGE plpgsql SECURITY INVOKER
 SET
@@ -309,7 +308,6 @@ END;
 $$
 ;
 
--- Permissions
 GRANT USAGE ON SCHEMA public TO authenticated;
 
 GRANT
@@ -330,7 +328,6 @@ INSERT
 ,
     DELETE ON public.cart_items TO authenticated;
 
--- review existing privileges before integrating on the shared project.
 REVOKE
 UPDATE
     ON public.carts,

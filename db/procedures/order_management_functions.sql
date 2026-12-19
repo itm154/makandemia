@@ -1,8 +1,6 @@
--- Order management
 BEGIN
 ;
 
--- View store orders
 CREATE
 OR REPLACE FUNCTION public.get_vendor_orders() RETURNS TABLE (
     transaction_id UUID,
@@ -56,7 +54,6 @@ END;
 $$
 ;
 
--- View order items
 CREATE
 OR REPLACE FUNCTION public.get_vendor_order_details(p_transaction_id UUID) RETURNS TABLE (
     item_id UUID,
@@ -106,7 +103,6 @@ END;
 $$
 ;
 
--- Claim an unassigned delivery order (rider)
 CREATE
 OR REPLACE FUNCTION public.claim_delivery(p_transaction_id UUID) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
 SET
@@ -129,9 +125,10 @@ FROM
     JOIN public.profiles p ON p.id = r.user_id
 WHERE
     r.user_id = auth.uid()
-    AND p.role = 'rider';
+    AND p.role = 'rider'
+    AND r.status = 'available';
 
-IF NOT FOUND THEN RAISE EXCEPTION 'Only riders can claim deliveries';
+IF NOT FOUND THEN RAISE EXCEPTION 'Only available riders can claim deliveries';
 
 END IF;
 
@@ -151,6 +148,13 @@ IF NOT FOUND THEN RAISE EXCEPTION 'Delivery order unavailable or already claimed
 
 END IF;
 
+UPDATE
+    public.riders
+SET
+    STATUS = 'busy'
+WHERE
+    id = v_rider_id;
+
 RETURN v_claimed_id;
 
 END;
@@ -158,7 +162,6 @@ END;
 $$
 ;
 
--- Update order status (vendor or assigned rider)
 CREATE
 OR REPLACE FUNCTION public.update_order_status(
     p_transaction_id UUID,
@@ -178,6 +181,8 @@ v_is_vendor BOOLEAN;
 
 v_is_rider BOOLEAN;
 
+v_rider_id UUID;
+
 BEGIN
 IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
 
@@ -191,6 +196,7 @@ SELECT
     t.order_status,
     t.order_type,
     t.payment_status,
+    t.rider_id,
     (
         v.user_id = auth.uid()
         AND vp.role = 'vendor'
@@ -198,9 +204,11 @@ SELECT
     (
         r.user_id = auth.uid()
         AND rp.role = 'rider'
+        AND r.status <> 'suspended'
     ) INTO v_status,
     v_order_type,
     v_payment,
+    v_rider_id,
     v_is_vendor,
     v_is_rider
 FROM
@@ -219,6 +227,7 @@ WHERE
         OR (
             r.user_id = auth.uid()
             AND rp.role = 'rider'
+            AND r.status <> 'suspended'
         )
     ) FOR
 UPDATE
@@ -254,7 +263,6 @@ AND (
     )
 ) THEN NULL;
 
--- valid vendor transition
 ELSIF v_is_rider
 AND v_order_type = 'delivery'
 AND (
@@ -269,7 +277,6 @@ AND (
     )
 ) THEN NULL;
 
--- valid rider transition
 ELSE RAISE EXCEPTION 'Invalid order status change';
 
 END IF;
@@ -281,6 +288,27 @@ SET
 WHERE
     id = p_transaction_id;
 
+IF v_is_rider
+AND p_new_status = 'completed'
+AND NOT EXISTS (
+    SELECT
+        1
+    FROM
+        public.transactions
+    WHERE
+        rider_id = v_rider_id
+        AND order_status NOT IN ('completed', 'cancelled')
+) THEN
+UPDATE
+    public.riders
+SET
+    STATUS = 'available'
+WHERE
+    id = v_rider_id
+    AND STATUS = 'busy';
+
+END IF;
+
 RETURN p_new_status;
 
 END;
@@ -288,7 +316,6 @@ END;
 $$
 ;
 
--- Permissions
 GRANT
 SELECT
     ON public.transactions,

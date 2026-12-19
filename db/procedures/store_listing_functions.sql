@@ -1,8 +1,6 @@
--- Store listing
 BEGIN
 ;
 
--- Add food item
 CREATE
 OR REPLACE FUNCTION public.add_food_item(
     p_name TEXT,
@@ -85,7 +83,6 @@ END;
 $$
 ;
 
--- Get food items
 CREATE
 OR REPLACE FUNCTION public.get_food_items(
     p_vendor_id UUID DEFAULT NULL,
@@ -105,10 +102,6 @@ SET
     search_path = '' AS
 $$
 BEGIN
-IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
-
-END IF;
-
 RETURN QUERY
 SELECT
     f.id,
@@ -143,7 +136,6 @@ END;
 $$
 ;
 
--- Update food item
 CREATE
 OR REPLACE FUNCTION public.update_food_item(
     p_item_id UUID,
@@ -216,7 +208,6 @@ END;
 $$
 ;
 
--- Deactivate food item
 CREATE
 OR REPLACE FUNCTION public.remove_food_item(p_item_id UUID) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY INVOKER
 SET
@@ -256,7 +247,6 @@ END;
 $$
 ;
 
--- Permissions
 GRANT
 INSERT
     ON public.food_items TO authenticated;
@@ -288,8 +278,10 @@ FROM
     authenticated;
 
 GRANT EXECUTE ON FUNCTION public.add_food_item(TEXT, NUMERIC, TEXT, TEXT, TEXT),
-public.get_food_items(UUID, BOOLEAN),
 public.update_food_item(UUID, TEXT, NUMERIC, TEXT, TEXT, TEXT, BOOLEAN),
 public.remove_food_item(UUID) TO authenticated;
+
+GRANT EXECUTE ON FUNCTION public.get_food_items(UUID, BOOLEAN) TO anon,
+authenticated;
 
 COMMIT;
