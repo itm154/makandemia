@@ -45,14 +45,11 @@ export function Navbar() {
           </a>
           {user && (
             <a
-              href="/receipts"
-              aria-lael="Receipts"
-              className={
-                url === "/receipts" ? "navbar-btn active" : "navbar-btn"
-              }
+              href="/orders"
+              className={url === "/orders" ? "navbar-btn active" : "navbar-btn"}
             >
               <ReceiptText class="navbar-btn-icon" />
-              <span class="hidden sm:inline">Receipts</span>
+              <span class="hidden sm:inline">My Orders</span>
             </a>
           )}
         </div>

@@ -3,7 +3,7 @@ import logo from "../../assets/logo.png";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../context/AuthContext";
 
-export function Receipts() {
+export function Orders() {
   const { user, loading } = useAuth();
 
   if (loading) return <p>Loading...</p>;
