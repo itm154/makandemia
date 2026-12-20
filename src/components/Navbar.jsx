@@ -34,7 +34,6 @@ export function Navbar() {
   const { user, openAuthModal } = useAuth();
   const username = user?.user_metadata?.username;
 
-
   return (
     <header>
       <nav class="navbar">
@@ -62,25 +61,23 @@ export function Navbar() {
         </h1>
 
         <div class="flex flex-row items-center gap-1 sm:gap-2">
-        <a
-          href="/cart"
-          aria-label={`Cart (${totalCount} items)`}
-          className={
-            url === "/cart" ? "navbar-btn active" : "navbar-btn"
-          }
-        >
-          <span class="relative inline-flex">
-            <ShoppingCart class="navbar-btn-icon" />
+          <a
+            href="/cart"
+            aria-label={`Cart (${totalCount} items)`}
+            className={url === "/cart" ? "navbar-btn active" : "navbar-btn"}
+          >
+            <span class="relative inline-flex">
+              <ShoppingCart class="navbar-btn-icon" />
 
-            {totalCount > 0 && (
-              <span class="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-gr px-1 text-[10px] font-bold text-bg">
-                {totalCount}
-              </span>
-            )}
-          </span>
+              {totalCount > 0 && (
+                <span class="bg-gr text-bg absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+                  {totalCount}
+                </span>
+              )}
+            </span>
 
-          <span class="hidden sm:inline">Cart</span>
-        </a>
+            <span class="hidden sm:inline">Cart</span>
+          </a>
           {user ? (
             <a href="/profile" class="bg-tx text-bg btn text-sm">
               <span class="hidden max-w-28 truncate sm:inline">{username}</span>

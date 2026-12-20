@@ -73,39 +73,39 @@ export function CartProvider({ children }) {
     setItems(rows);
   }
 
-    function showSuccessToast(message) {
-      clearTimeout(toastTimer.current);
+  function showSuccessToast(message) {
+    clearTimeout(toastTimer.current);
 
-      setToastMessage(message);
+    setToastMessage(message);
 
-      toastTimer.current = setTimeout(() => {
-        setToastMessage("");
-      }, 2000);
+    toastTimer.current = setTimeout(() => {
+      setToastMessage("");
+    }, 2000);
+  }
+
+  useEffect(() => {
+    return () => clearTimeout(toastTimer.current);
+  }, []);
+
+  async function increment(itemId) {
+    if (!user) {
+      openAuthModal();
+      return;
     }
 
-useEffect(() => {
-  return () => clearTimeout(toastTimer.current);
-}, []);
+    setError(null);
+    setBusyItemId(itemId);
 
-async function increment(itemId) {
-  if (!user) {
-    openAuthModal();
-    return;
+    try {
+      await addToCart(itemId, 1);
+      await refresh();
+      showSuccessToast("Successfully added to cart!");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyItemId(null);
+    }
   }
-
-  setError(null);
-  setBusyItemId(itemId);
-
-  try {
-    await addToCart(itemId, 1);
-    await refresh();
-    showSuccessToast("Successfully added to cart!");
-  } catch (err) {
-    setError(err.message);
-  } finally {
-    setBusyItemId(null);
-  }
-}
 
   async function decrement(itemId) {
     const entry = byItemId[itemId];
@@ -155,21 +155,18 @@ async function increment(itemId) {
         remove,
       }}
     >
-          {children}
+      {children}
 
       {toastMessage && (
         <div
           role="status"
-          class="bg-bg-2 text-tx border-gr fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-xl border p-4 shadow-lg"
+          class="bg-bg-2 text-tx border-gr fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-xl border p-4 shadow-lg"
         >
           <CheckCircle class="text-gr" size={20} />
 
-          <span class="text-sm font-medium">
-            {toastMessage}
-          </span>
+          <span class="text-sm font-medium">{toastMessage}</span>
         </div>
       )}
-
     </CartContext.Provider>
   );
 }

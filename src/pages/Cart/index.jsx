@@ -15,18 +15,16 @@ const money = (amount) => `RM${Number(amount).toFixed(2)}`;
 export function Cart() {
   const { user, loading, openAuthModal } = useAuth();
 
-//displays loading message if the page is still loading
+  //displays loading message if the page is still loading
   if (loading) return <p>Loading...Please wait :3...</p>;
 
-//checks if the user is logged in or not, and prompts the user to log in
+  //checks if the user is logged in or not, and prompts the user to log in
   if (!user) {
     return (
       <div class="mx-auto max-w-lg space-y-4">
         <h1 class="text-4xl">My Cart</h1>
         <p>Please log in to view your cart.</p>
-        <Button onClick={openAuthModal}>
-          Login/Register
-        </Button>
+        <Button onClick={openAuthModal}>Login/Register</Button>
       </div>
     );
   }
@@ -52,7 +50,7 @@ function CartPage() {
   const [checkoutError, setCheckoutError] = useState("");
   const locked = useRef(false);
   const requests = useRef(new Map());
-//items in the cart are grouped by ID, which allows for multiple orders to exist within the Cart
+  //items in the cart are grouped by ID, which allows for multiple orders to exist within the Cart
   const groups = Object.values(
     items.reduce((result, item) => {
       if (!result[item.cart_id]) {
@@ -61,7 +59,7 @@ function CartPage() {
 
       result[item.cart_id].push(item);
       return result;
-    }, {})
+    }, {}),
   );
 
   const busy = working || busyItemId !== null;
@@ -78,9 +76,7 @@ function CartPage() {
     try {
       await action();
     } catch (err) {
-      setCheckoutError(
-        err.message || "Something went wrong."
-      );
+      setCheckoutError(err.message || "Something went wrong.");
     } finally {
       locked.current = false;
       setWorking(false);
@@ -96,35 +92,31 @@ function CartPage() {
         cartId,
         orderType,
         address,
-        cartItems.map((item) =>
-          `${item.cart_item_id}:${item.quantity}:${item.price}`
-        ).sort(),
+        cartItems
+          .map((item) => `${item.cart_item_id}:${item.quantity}:${item.price}`)
+          .sort(),
       ]);
 
       if (!requests.current.has(key)) {
         requests.current.set(key, crypto.randomUUID());
       }
-//the user can select either pick up or delivery
+      //the user can select either pick up or delivery
       const params = {
         p_cart_id: cartId,
         p_request_id: requests.current.get(key),
-        ...(orderType === "delivery"
-          ? { p_delivery_address: address }
-          : {}),
+        ...(orderType === "delivery" ? { p_delivery_address: address } : {}),
       };
 
       const { data, error } = await supabase.rpc(
-        orderType === "pickup"
-          ? "checkout_pickup"
-          : "checkout_delivery",
-        params
+        orderType === "pickup" ? "checkout_pickup" : "checkout_delivery",
+        params,
       );
 
       if (error) throw error;
 
       //if order is placed succesfully, a message will notify the user
       setMessage(
-        `Order placed successfully.Thank you for your order! ( ˶ˆᗜˆ˵ ) Payment is pending. Order ID: ${data}`
+        `Order placed successfully.Thank you for your order! ( ˶ˆᗜˆ˵ ) Payment is pending. Order ID: ${data}`,
       );
 
       //if the order is succefully placed, the cart will refresh to show the updated cart items
@@ -133,14 +125,13 @@ function CartPage() {
         requests.current.delete(key);
       } catch {
         setCheckoutError(
-          "Order placed, but the cart could not refresh. Reload the page."
+          "Order placed, but the cart could not refresh. Reload the page.",
         );
       }
     });
   }
 
   if (loading) return <p>Loading your cart...Please wait :3...</p>;
-
 
   return (
     <div class="mx-auto flex max-w-2xl flex-col gap-4">
@@ -158,12 +149,13 @@ function CartPage() {
         </p>
       )}
 
-
       {groups.length === 0 && (
         <div class="card flex flex-col items-center gap-3 p-8">
           <ShoppingCart size={36} class="text-tx-2" />
 
-          <p>Your cart is empty. Remember, you're not you when you're hungry!</p>
+          <p>
+            Your cart is empty. Remember, you're not you when you're hungry!
+          </p>
 
           <a href="/" class="btn btn-primary">
             Browse restaurants
@@ -197,28 +189,16 @@ function CartPage() {
 }
 
 //these functions are for the cart, where the user can edit their orders, such as adding, reducing, deleting their orders
-function VendorCart({
-  items,
-  busy,
-  increment,
-  decrement,
-  remove,
-  checkout,
-}) {
+function VendorCart({ items, busy, increment, decrement, remove, checkout }) {
   const [orderType, setOrderType] = useState("pickup");
   const [address, setAddress] = useState("");
 
   const cartId = items[0].cart_id;
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + Number(item.subtotal),
-    0
-  );
+  const subtotal = items.reduce((sum, item) => sum + Number(item.subtotal), 0);
 
   //if any og the ietms are undavaiblble, the user will be notified if the saif item is unavaible
-  const unavailable = items.some(
-    (item) => item.is_available === false
-  );
+  const unavailable = items.some((item) => item.is_available === false);
 
   //this is the html part of the Cart page, so the styles of the page is determiend here
   return (
@@ -239,9 +219,7 @@ function VendorCart({
           )}
 
           <div class="min-w-0 flex-1">
-            <h3 class="break-words text-lg">
-              {item.food_name}
-            </h3>
+            <h3 class="text-lg break-words">{item.food_name}</h3>
 
             <p class="text-tx-2 text-sm tabular-nums">
               {money(item.price)} each
@@ -262,16 +240,12 @@ function VendorCart({
                 <Minus size={16} />
               </Button>
 
-              <span class="text-sm tabular-nums">
-                {item.quantity}
-              </span>
+              <span class="text-sm tabular-nums">{item.quantity}</span>
 
               <Button
                 variant="secondary"
                 class="h-8 w-8 p-0"
-                disabled={
-                  busy || item.is_available === false
-                }
+                disabled={busy || item.is_available === false}
                 aria-label={`Add one ${item.food_name}`}
                 onClick={() => increment(item.item_id)}
               >
@@ -305,9 +279,7 @@ function VendorCart({
             { value: "delivery", label: "Delivery" },
           ]}
           value={orderType}
-          onChange={(event) =>
-            setOrderType(event.currentTarget.value)
-          }
+          onChange={(event) => setOrderType(event.currentTarget.value)}
         />
 
         {orderType === "delivery" && (
@@ -316,38 +288,30 @@ function VendorCart({
             label="Delivery address"
             rows={3}
             value={address}
-            onInput={(event) =>
-              setAddress(event.currentTarget.value)
-            }
+            onInput={(event) => setAddress(event.currentTarget.value)}
           />
         )}
       </fieldset>
 
       {unavailable && (
-        <p class="text-re text-sm">
-          Remove unavailable items before checkout.
-        </p>
+        <p class="text-re text-sm">Remove unavailable items before checkout.</p>
       )}
 
-      <div class="flex justify-between border-t border-ui-3 pt-4 text-lg font-bold">
+      <div class="border-ui-3 flex justify-between border-t pt-4 text-lg font-bold">
         <span>Subtotal</span>
 
-        <span class="tabular-nums">
-          {money(subtotal)}
-        </span>
+        <span class="tabular-nums">{money(subtotal)}</span>
       </div>
 
       <Button
         disabled={
-          busy ||
-          unavailable ||
-          (orderType === "delivery" && !address.trim())
+          busy || unavailable || (orderType === "delivery" && !address.trim())
         }
         onClick={() =>
           checkout(
             items,
             orderType,
-            orderType === "delivery" ? address.trim() : ""
+            orderType === "delivery" ? address.trim() : "",
           )
         }
       >
