@@ -27,11 +27,5 @@
   git-hooks.hooks = {
     nixfmt.enable = true;
     prettier.enable = true;
-    sleek = {
-      enable = true;
-      name = "sleek";
-      entry = "${pkgs.sleek}/bin/sleek";
-      files = "\\.sql$";
-    };
   };
 }

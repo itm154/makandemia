@@ -1,12 +1,13 @@
 import { render } from "preact";
 import { LocationProvider, Router, Route } from "preact-iso";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { CartProvider } from "./context/CartContext.jsx";
 
 import { Browse } from "./pages/Browse/index.jsx";
 import { Profile } from "./pages/Profile/index.jsx";
 import { Cart } from "./pages/Cart/index.jsx";
 import { Restaurant } from "./pages/Restaurant/index.jsx";
-import { Receipts } from "./pages/Receipts/index.jsx"; //added Receipts index.jsx to the main index.jsx file so that it can be accessed from the main page.
+import { Receipts } from "./pages/Receipts/index.jsx";
 
 import { Navbar } from "./components/Navbar.jsx";
 import { NotFound } from "./pages/_404.jsx";
