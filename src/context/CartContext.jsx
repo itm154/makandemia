@@ -1,6 +1,5 @@
 import { createContext } from "preact";
-import { useContext, useEffect, useMemo, useState, useRef } from "preact/hooks";
-import { CheckCircle } from "lucide-preact";
+import { useContext, useEffect, useMemo, useState } from "preact/hooks";
 import {
   addToCart,
   fetchCart,
@@ -8,17 +7,17 @@ import {
   updateCartQuantity,
 } from "../lib/cart";
 import { useAuth } from "./AuthContext";
+import { useToast } from "./ToastContext";
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const { user, openAuthModal } = useAuth();
+  const { showToast } = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [busyItemId, setBusyItemId] = useState(null);
   const [error, setError] = useState(null);
-  const [toastMessage, setToastMessage] = useState("");
-  const toastTimer = useRef(null);
 
   useEffect(() => {
     if (!user) {
@@ -73,20 +72,6 @@ export function CartProvider({ children }) {
     setItems(rows);
   }
 
-  function showSuccessToast(message) {
-    clearTimeout(toastTimer.current);
-
-    setToastMessage(message);
-
-    toastTimer.current = setTimeout(() => {
-      setToastMessage("");
-    }, 2000);
-  }
-
-  useEffect(() => {
-    return () => clearTimeout(toastTimer.current);
-  }, []);
-
   async function increment(itemId) {
     if (!user) {
       openAuthModal();
@@ -99,7 +84,7 @@ export function CartProvider({ children }) {
     try {
       await addToCart(itemId, 1);
       await refresh();
-      showSuccessToast("Successfully added to cart!");
+      showToast("Successfully added to cart!");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -120,7 +105,7 @@ export function CartProvider({ children }) {
         await updateCartQuantity(entry.cart_item_id, entry.quantity - 1);
       }
       await refresh();
-      showSuccessToast("Successfully removed from cart!");
+      showToast("Successfully removed from cart!");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -134,7 +119,7 @@ export function CartProvider({ children }) {
     try {
       await removeFromCart(cartItemId);
       await refresh();
-      showSuccessToast("Successfully removed from cart!");
+      showToast("Successfully removed from cart!");
     } catch (err) {
       setError(err.message);
     }
@@ -156,17 +141,6 @@ export function CartProvider({ children }) {
       }}
     >
       {children}
-
-      {toastMessage && (
-        <div
-          role="status"
-          class="bg-bg-2 text-tx border-gr fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-xl border p-4 shadow-lg"
-        >
-          <CheckCircle class="text-gr" size={20} />
-
-          <span class="text-sm font-medium">{toastMessage}</span>
-        </div>
-      )}
     </CartContext.Provider>
   );
 }
