@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 
+import { useCart } from "../context/CartContext";
 import { useLocation } from "preact-iso";
 import {
   ShoppingCart,
@@ -16,6 +17,7 @@ import { useAuth } from "../context/AuthContext";
 
 export function Navbar() {
   const { url } = useLocation();
+  const { totalCount } = useCart();
 
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem("theme");
@@ -61,9 +63,19 @@ export function Navbar() {
         <div class="flex flex-row items-center gap-1 sm:gap-2">
           <a
             href="/cart"
+            aria-label={`Cart (${totalCount} items)`}
             className={url === "/cart" ? "navbar-btn active" : "navbar-btn"}
           >
-            <ShoppingCart class="navbar-btn-icon" />
+            <span class="relative inline-flex">
+              <ShoppingCart class="navbar-btn-icon" />
+
+              {totalCount > 0 && (
+                <span class="bg-gr text-bg absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+                  {totalCount}
+                </span>
+              )}
+            </span>
+
             <span class="hidden sm:inline">Cart</span>
           </a>
           {user ? (

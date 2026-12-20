@@ -7,11 +7,13 @@ import {
   updateCartQuantity,
 } from "../lib/cart";
 import { useAuth } from "./AuthContext";
+import { useToast } from "./ToastContext";
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const { user, openAuthModal } = useAuth();
+  const { showToast } = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [busyItemId, setBusyItemId] = useState(null);
@@ -75,11 +77,14 @@ export function CartProvider({ children }) {
       openAuthModal();
       return;
     }
+
     setError(null);
     setBusyItemId(itemId);
+
     try {
       await addToCart(itemId, 1);
       await refresh();
+      showToast("Successfully added to cart!");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -100,6 +105,7 @@ export function CartProvider({ children }) {
         await updateCartQuantity(entry.cart_item_id, entry.quantity - 1);
       }
       await refresh();
+      showToast("Successfully removed from cart!");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -113,6 +119,7 @@ export function CartProvider({ children }) {
     try {
       await removeFromCart(cartItemId);
       await refresh();
+      showToast("Successfully removed from cart!");
     } catch (err) {
       setError(err.message);
     }

@@ -275,6 +275,48 @@
       width: calc(100% - 2rem);
     }
   }
+
+  .toast {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--toast-accent, var(--theme-gr));
+    background-color: var(--theme-bg-2);
+    color: var(--theme-tx);
+  }
+
+  .toast-icon {
+    flex-shrink: 0;
+    color: var(--toast-accent, var(--theme-gr));
+  }
+
+  .toast-message {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+  }
+
+  .toast-success {
+    --toast-accent: var(--theme-gr);
+  }
+
+  .toast-error {
+    --toast-accent: var(--theme-re);
+  }
+
+  .toast-warning {
+    --toast-accent: var(--theme-ye);
+  }
+
+  .toast-info {
+    --toast-accent: var(--theme-bl);
+  }
 }
 
 @page {
