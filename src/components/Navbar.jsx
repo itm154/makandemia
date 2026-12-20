@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 
+import { useCart } from "../context/CartContext";
 import { useLocation } from "preact-iso";
 import {
   ShoppingCart,
@@ -16,6 +17,7 @@ import { useAuth } from "../context/AuthContext";
 
 export function Navbar() {
   const { url } = useLocation();
+  const { totalCount } = useCart();
 
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem("theme");
@@ -31,6 +33,7 @@ export function Navbar() {
 
   const { user, openAuthModal } = useAuth();
   const username = user?.user_metadata?.username;
+
 
   return (
     <header>
@@ -59,13 +62,25 @@ export function Navbar() {
         </h1>
 
         <div class="flex flex-row items-center gap-1 sm:gap-2">
-          <a
-            href="/cart"
-            className={url === "/cart" ? "navbar-btn active" : "navbar-btn"}
-          >
+        <a
+          href="/cart"
+          aria-label={`Cart (${totalCount} items)`}
+          className={
+            url === "/cart" ? "navbar-btn active" : "navbar-btn"
+          }
+        >
+          <span class="relative inline-flex">
             <ShoppingCart class="navbar-btn-icon" />
-            <span class="hidden sm:inline">Cart</span>
-          </a>
+
+            {totalCount > 0 && (
+              <span class="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-gr px-1 text-[10px] font-bold text-bg">
+                {totalCount}
+              </span>
+            )}
+          </span>
+
+          <span class="hidden sm:inline">Cart</span>
+        </a>
           {user ? (
             <a href="/profile" class="bg-tx text-bg btn text-sm">
               <span class="hidden max-w-28 truncate sm:inline">{username}</span>
