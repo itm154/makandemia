@@ -1,11 +1,8 @@
-BEGIN
-;
+BEGIN;
 
-CREATE
-OR REPLACE FUNCTION public.checkout_pickup(p_cart_id UUID, p_request_id UUID) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
+CREATE OR REPLACE FUNCTION public.checkout_pickup (p_cart_id UUID, p_request_id UUID) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_user_id UUID;
 
@@ -167,18 +164,15 @@ RETURN v_transaction_id;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.checkout_delivery(
-    p_cart_id UUID,
-    p_request_id UUID,
-    p_delivery_address TEXT
+CREATE OR REPLACE FUNCTION public.checkout_delivery (
+  p_cart_id UUID,
+  p_request_id UUID,
+  p_delivery_address TEXT
 ) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_user_id UUID;
 
@@ -348,23 +342,20 @@ RETURN v_transaction_id;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.get_transaction_history() RETURNS TABLE (
-    transaction_id UUID,
-    vendor_name TEXT,
-    order_type public.order_type,
-    transaction_datetime TIMESTAMPTZ,
-    subtotal NUMERIC,
-    total_amount NUMERIC,
-    payment_status public.payment_status,
-    order_status public.order_status
+CREATE OR REPLACE FUNCTION public.get_transaction_history () RETURNS TABLE (
+  transaction_id UUID,
+  vendor_name TEXT,
+  order_type public.order_type,
+  transaction_datetime TIMESTAMPTZ,
+  subtotal NUMERIC,
+  total_amount NUMERIC,
+  payment_status public.payment_status,
+  order_status public.order_status
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 BEGIN
 IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
 
@@ -390,20 +381,17 @@ ORDER BY
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.get_transaction_details(p_transaction_id UUID) RETURNS TABLE (
-    item_id UUID,
-    food_name TEXT,
-    quantity INT,
-    unit_price NUMERIC,
-    subtotal NUMERIC
+CREATE OR REPLACE FUNCTION public.get_transaction_details (p_transaction_id UUID) RETURNS TABLE (
+  item_id UUID,
+  food_name TEXT,
+  quantity INT,
+  unit_price NUMERIC,
+  subtotal NUMERIC
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 BEGIN
 IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
 
@@ -436,26 +424,27 @@ WHERE
 
 END;
 
-$$
-;
+$$;
 
 GRANT
 SELECT
-    ON public.transactions,
-    public.transaction_items TO authenticated;
+  ON public.transactions,
+  public.transaction_items TO authenticated;
 
-REVOKE EXECUTE ON FUNCTION public.checkout_pickup(UUID, UUID),
-public.checkout_delivery(UUID, UUID, TEXT),
-public.get_transaction_history(),
-public.get_transaction_details(UUID)
+REVOKE
+EXECUTE ON FUNCTION public.checkout_pickup (UUID, UUID),
+public.checkout_delivery (UUID, UUID, TEXT),
+public.get_transaction_history (),
+public.get_transaction_details (UUID)
 FROM
-    PUBLIC,
-    anon,
-    authenticated;
+  PUBLIC,
+  anon,
+  authenticated;
 
-GRANT EXECUTE ON FUNCTION public.checkout_pickup(UUID, UUID),
-public.checkout_delivery(UUID, UUID, TEXT),
-public.get_transaction_history(),
-public.get_transaction_details(UUID) TO authenticated;
+GRANT
+EXECUTE ON FUNCTION public.checkout_pickup (UUID, UUID),
+public.checkout_delivery (UUID, UUID, TEXT),
+public.get_transaction_history (),
+public.get_transaction_details (UUID) TO authenticated;
 
 COMMIT;

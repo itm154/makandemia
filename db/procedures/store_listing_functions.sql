@@ -1,17 +1,14 @@
-BEGIN
-;
+BEGIN;
 
-CREATE
-OR REPLACE FUNCTION public.add_food_item(
-    p_name TEXT,
-    p_price NUMERIC,
-    p_image TEXT,
-    p_category TEXT DEFAULT NULL,
-    p_description TEXT DEFAULT NULL
+CREATE OR REPLACE FUNCTION public.add_food_item (
+  p_name TEXT,
+  p_price NUMERIC,
+  p_image TEXT,
+  p_category TEXT DEFAULT NULL,
+  p_description TEXT DEFAULT NULL
 ) RETURNS UUID LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_vendor_id UUID;
 
@@ -80,27 +77,24 @@ RETURN v_item_id;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.get_food_items(
-    p_vendor_id UUID DEFAULT NULL,
-    p_include_unavailable BOOLEAN DEFAULT false
+CREATE OR REPLACE FUNCTION public.get_food_items (
+  p_vendor_id UUID DEFAULT NULL,
+  p_include_unavailable BOOLEAN DEFAULT false
 ) RETURNS TABLE (
-    item_id UUID,
-    vendor_id UUID,
-    vendor_name TEXT,
-    food_name TEXT,
-    category TEXT,
-    description TEXT,
-    price NUMERIC,
-    image TEXT,
-    is_available BOOLEAN
+  item_id UUID,
+  vendor_id UUID,
+  vendor_name TEXT,
+  food_name TEXT,
+  category TEXT,
+  description TEXT,
+  price NUMERIC,
+  image TEXT,
+  is_available BOOLEAN
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 BEGIN
 RETURN QUERY
 SELECT
@@ -133,22 +127,19 @@ ORDER BY
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.update_food_item(
-    p_item_id UUID,
-    p_name TEXT,
-    p_price NUMERIC,
-    p_category TEXT DEFAULT NULL,
-    p_description TEXT DEFAULT NULL,
-    p_image TEXT DEFAULT NULL,
-    p_is_available BOOLEAN DEFAULT NULL
+CREATE OR REPLACE FUNCTION public.update_food_item (
+  p_item_id UUID,
+  p_name TEXT,
+  p_price NUMERIC,
+  p_category TEXT DEFAULT NULL,
+  p_description TEXT DEFAULT NULL,
+  p_image TEXT DEFAULT NULL,
+  p_is_available BOOLEAN DEFAULT NULL
 ) RETURNS UUID LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_item_id UUID;
 
@@ -205,14 +196,11 @@ RETURN v_item_id;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.remove_food_item(p_item_id UUID) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY INVOKER
+CREATE OR REPLACE FUNCTION public.remove_food_item (p_item_id UUID) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 BEGIN
 IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
 
@@ -244,44 +232,42 @@ RETURN TRUE;
 
 END;
 
-$$
-;
+$$;
 
-GRANT
-INSERT
-    ON public.food_items TO authenticated;
+GRANT INSERT ON public.food_items TO authenticated;
 
 REVOKE
-UPDATE
-    ON public.food_items
+UPDATE ON public.food_items
 FROM
-    authenticated;
+  authenticated;
 
 GRANT
-UPDATE
-    (
-        name,
-        price,
-        category,
-        description,
-        image,
-        is_available
-    ) ON public.food_items TO authenticated;
+UPDATE (
+  name,
+  price,
+  category,
+  description,
+  image,
+  is_available
+) ON public.food_items TO authenticated;
 
-REVOKE EXECUTE ON FUNCTION public.add_food_item(TEXT, NUMERIC, TEXT, TEXT, TEXT),
-public.get_food_items(UUID, BOOLEAN),
-public.update_food_item(UUID, TEXT, NUMERIC, TEXT, TEXT, TEXT, BOOLEAN),
-public.remove_food_item(UUID)
+REVOKE
+EXECUTE ON FUNCTION public.add_food_item (TEXT, NUMERIC, TEXT, TEXT, TEXT),
+public.get_food_items (UUID, BOOLEAN),
+public.update_food_item (UUID, TEXT, NUMERIC, TEXT, TEXT, TEXT, BOOLEAN),
+public.remove_food_item (UUID)
 FROM
-    PUBLIC,
-    anon,
-    authenticated;
+  PUBLIC,
+  anon,
+  authenticated;
 
-GRANT EXECUTE ON FUNCTION public.add_food_item(TEXT, NUMERIC, TEXT, TEXT, TEXT),
-public.update_food_item(UUID, TEXT, NUMERIC, TEXT, TEXT, TEXT, BOOLEAN),
-public.remove_food_item(UUID) TO authenticated;
+GRANT
+EXECUTE ON FUNCTION public.add_food_item (TEXT, NUMERIC, TEXT, TEXT, TEXT),
+public.update_food_item (UUID, TEXT, NUMERIC, TEXT, TEXT, TEXT, BOOLEAN),
+public.remove_food_item (UUID) TO authenticated;
 
-GRANT EXECUTE ON FUNCTION public.get_food_items(UUID, BOOLEAN) TO anon,
+GRANT
+EXECUTE ON FUNCTION public.get_food_items (UUID, BOOLEAN) TO anon,
 authenticated;
 
 COMMIT;

@@ -19,18 +19,20 @@ export function App() {
   return (
     <LocationProvider>
       <AuthProvider>
-        <Navbar />
-        <main class="p-4">
-          <Router>
-            <Route path="/" component={Browse} />
-            <Route path="/index.html" component={Browse} />
-            <Route path="/profile" component={Profile} />
-            <Route path="/cart" component={Cart} />
-            <Route path="/restaurant/:id" component={Restaurant} />
-            <Route path="/receipts" component={Receipts} />
-            <Route default component={NotFound} />
-          </Router>
-        </main>
+        <CartProvider>
+          <Navbar />
+          <main class="p-4">
+            <Router>
+              <Route path="/" component={Browse} />
+              <Route path="/index.html" component={Browse} />
+              <Route path="/profile" component={Profile} />
+              <Route path="/cart" component={Cart} />
+              <Route path="/restaurant/:id" component={Restaurant} />
+              <Route path="/receipts" component={Receipts} />
+              <Route default component={NotFound} />
+            </Router>
+          </main>
+        </CartProvider>
       </AuthProvider>
     </LocationProvider>
   );

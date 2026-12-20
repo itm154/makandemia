@@ -1,19 +1,16 @@
-BEGIN
-;
+BEGIN;
 
-CREATE
-OR REPLACE FUNCTION public.get_vendor_orders() RETURNS TABLE (
-    transaction_id UUID,
-    order_type public.order_type,
-    scheduling_type public.scheduling_type,
-    transaction_datetime TIMESTAMPTZ,
-    total_amount NUMERIC,
-    payment_status public.payment_status,
-    order_status public.order_status
+CREATE OR REPLACE FUNCTION public.get_vendor_orders () RETURNS TABLE (
+  transaction_id UUID,
+  order_type public.order_type,
+  scheduling_type public.scheduling_type,
+  transaction_datetime TIMESTAMPTZ,
+  total_amount NUMERIC,
+  payment_status public.payment_status,
+  order_status public.order_status
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 BEGIN
 IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
 
@@ -51,20 +48,17 @@ ORDER BY
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.get_vendor_order_details(p_transaction_id UUID) RETURNS TABLE (
-    item_id UUID,
-    food_name TEXT,
-    quantity INT,
-    unit_price NUMERIC,
-    subtotal NUMERIC
+CREATE OR REPLACE FUNCTION public.get_vendor_order_details (p_transaction_id UUID) RETURNS TABLE (
+  item_id UUID,
+  food_name TEXT,
+  quantity INT,
+  unit_price NUMERIC,
+  subtotal NUMERIC
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 BEGIN
 IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
 
@@ -100,14 +94,11 @@ WHERE
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.claim_delivery(p_transaction_id UUID) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
+CREATE OR REPLACE FUNCTION public.claim_delivery (p_transaction_id UUID) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_rider_id UUID;
 
@@ -159,17 +150,14 @@ RETURN v_claimed_id;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.update_order_status(
-    p_transaction_id UUID,
-    p_new_status public.order_status
+CREATE OR REPLACE FUNCTION public.update_order_status (
+  p_transaction_id UUID,
+  p_new_status public.order_status
 ) RETURNS public.order_status LANGUAGE plpgsql SECURITY DEFINER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_status public.order_status;
 
@@ -313,26 +301,27 @@ RETURN p_new_status;
 
 END;
 
-$$
-;
+$$;
 
 GRANT
 SELECT
-    ON public.transactions,
-    public.transaction_items TO authenticated;
+  ON public.transactions,
+  public.transaction_items TO authenticated;
 
-REVOKE EXECUTE ON FUNCTION public.get_vendor_orders(),
-public.get_vendor_order_details(UUID),
-public.claim_delivery(UUID),
-public.update_order_status(UUID, public.order_status)
+REVOKE
+EXECUTE ON FUNCTION public.get_vendor_orders (),
+public.get_vendor_order_details (UUID),
+public.claim_delivery (UUID),
+public.update_order_status (UUID, public.order_status)
 FROM
-    PUBLIC,
-    anon,
-    authenticated;
+  PUBLIC,
+  anon,
+  authenticated;
 
-GRANT EXECUTE ON FUNCTION public.get_vendor_orders(),
-public.get_vendor_order_details(UUID),
-public.claim_delivery(UUID),
-public.update_order_status(UUID, public.order_status) TO authenticated;
+GRANT
+EXECUTE ON FUNCTION public.get_vendor_orders (),
+public.get_vendor_order_details (UUID),
+public.claim_delivery (UUID),
+public.update_order_status (UUID, public.order_status) TO authenticated;
 
 COMMIT;
