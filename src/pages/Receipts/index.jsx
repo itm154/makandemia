@@ -1,4 +1,5 @@
 import { useState, useEffect } from "preact/hooks";
+import logo from "../../assets/logo.png";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../context/AuthContext";
 
@@ -16,29 +17,32 @@ function ReceiptList({ userId }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-function printReceipt(event) {//this is used to print the rceipt in PDF form.
-  const receipt = event.currentTarget.closest("details");
+  function printReceipt(event) {
+    //this is used to print the rceipt in PDF form.
+    const receipt = event.currentTarget.closest("details");
 
-  if (!receipt) return;
+    if (!receipt) return;
 
-  receipt.classList.add("receipt-printing");
+    receipt.classList.add("receipt-printing");
 
-  window.addEventListener(
-    "afterprint",
-    () => {
-      receipt.classList.remove("receipt-printing");
-    },
-    { once: true }
-  );
+    window.addEventListener(
+      "afterprint",
+      () => {
+        receipt.classList.remove("receipt-printing");
+      },
+      { once: true },
+    );
 
-  window.print();
-}
+    window.print();
+  }
 
-  useEffect(() => {//fetches the receipts from the database based on the ID
+  useEffect(() => {
+    //fetches the receipts from the database based on the ID
     async function fetchReceipts() {
       const { data, error } = await supabase
         .from("transactions")
-        .select(`
+        .select(
+          `
           id,
           transaction_datetime,
           subtotal,
@@ -55,7 +59,8 @@ function printReceipt(event) {//this is used to print the rceipt in PDF form.
             unit_price,
             food_items(name)
           )
-        `)
+        `,
+        )
         .eq("user_id", userId)
         .eq("payment_status", "paid")
         .order("transaction_datetime", {
@@ -81,9 +86,7 @@ function printReceipt(event) {//this is used to print the rceipt in PDF form.
     <div class="receipts-page mx-auto flex max-w-lg flex-col gap-4">
       <h1 class="text-4xl">Receipts</h1>
 
-      {receipts.length === 0 && (
-        <p class="text-tx-2">No receipts yet.</p>
-      )}
+      {receipts.length === 0 && <p class="text-tx-2">No receipts yet.</p>}
 
       {receipts.map((receipt) => (
         <details key={receipt.id} class="card p-4">
@@ -92,38 +95,35 @@ function printReceipt(event) {//this is used to print the rceipt in PDF form.
               {receipt.vendors?.name}
             </span>
 
-            <span class="tabular-nums font-medium">
+            <span class="font-medium tabular-nums">
               {" — RM"}
               {Number(receipt.total_amount).toFixed(2)}
             </span>
           </summary>
+
+          <div class="mb-6 hidden flex-col items-center justify-center print:flex">
+            <img src={logo} alt="Makandemia" class="h-24 w-24 object-contain" />
+          </div>
 
           <div class="my-3 flex justify-between">
             <p class="text-tx-2 text-sm">
               Receipt #{receipt.receipts?.receipt_number}
             </p>
 
-            <span class="text-gr text-sm font-medium">
-              Paid
-            </span>
+            <span class="text-gr text-sm font-medium">Paid</span>
           </div>
 
-          <p class="mb-3 text-tx-2 text-sm">
+          <p class="text-tx-2 mb-3 text-sm">
             Issued:{" "}
-            {new Date(
-              receipt.receipts?.issued_at
-            ).toLocaleString("en-MY", {
+            {new Date(receipt.receipts?.issued_at).toLocaleString("en-MY", {
               timeZone: "Asia/Kuala_Lumpur",
             })}
           </p>
 
-          <hr class="my-3 border-ui-3" />
+          <hr class="border-ui-3 my-3" />
 
           {receipt.transaction_items.map((item) => (
-            <div
-              key={item.id}
-              class="flex justify-between gap-2"
-            >
+            <div key={item.id} class="flex justify-between gap-2">
               <span>
                 {item.quantity} × {item.food_items?.name}
               </span>
@@ -135,7 +135,7 @@ function printReceipt(event) {//this is used to print the rceipt in PDF form.
             </div>
           ))}
 
-          <hr class="my-3 border-ui-3" />
+          <hr class="border-ui-3 my-3" />
 
           <div class="flex justify-between">
             <span>Subtotal</span>
@@ -161,12 +161,12 @@ function printReceipt(event) {//this is used to print the rceipt in PDF form.
             </span>
           </div>
           <button
-          type="button"
-          class="btn btn-primary mt-4 w-full print:hidden"
-          onClick={printReceipt}
-        >
-          Print Receipt / Save as PDF
-        </button>
+            type="button"
+            class="btn btn-primary mt-4 w-full print:hidden"
+            onClick={printReceipt}
+          >
+            Print Receipt / Save as PDF
+          </button>
         </details>
       ))}
     </div>
