@@ -276,3 +276,50 @@
     }
   }
 }
+
+@page {
+  size: 120mm 220mm;
+  margin: 8mm;
+}
+
+@media print {
+  html:has(.receipt-printing),
+  body:has(.receipt-printing) {
+    background: white !important;
+    color: black !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+
+  #app:has(.receipt-printing) > header {
+    display: none !important;
+  }
+
+  #app:has(.receipt-printing) > main {
+    padding: 0 !important;
+  }
+
+  .receipts-page:has(.receipt-printing) {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .receipts-page > :not(.receipt-printing) {
+    display: none !important;
+  }
+
+  .receipt-printing {
+    background: white !important;
+    color: black !important;
+    border: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    break-inside: avoid;
+  }
+
+  .receipt-printing * {
+    color: black !important;
+  }
+}

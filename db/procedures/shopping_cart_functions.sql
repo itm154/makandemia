@@ -1,8 +1,6 @@
-BEGIN
-;
+BEGIN;
 
-DO
-$$
+DO $$
 BEGIN
 IF NOT EXISTS (
     SELECT
@@ -40,17 +38,11 @@ END IF;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.add_to_cart(
-    p_item_id UUID,
-    p_quantity INT DEFAULT 1
-) RETURNS UUID LANGUAGE plpgsql SECURITY INVOKER
+CREATE OR REPLACE FUNCTION public.add_to_cart (p_item_id UUID, p_quantity INT DEFAULT 1) RETURNS UUID LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_user_id UUID;
 
@@ -104,28 +96,25 @@ RETURN v_cart_id;
 
 END;
 
-$$
-;
+$$;
 
-DROP FUNCTION IF EXISTS public.get_cart();
+DROP FUNCTION IF EXISTS public.get_cart ();
 
-CREATE
-OR REPLACE FUNCTION public.get_cart() RETURNS TABLE (
-    cart_id UUID,
-    cart_item_id UUID,
-    item_id UUID,
-    vendor_id UUID,
-    vendor_name TEXT,
-    food_name TEXT,
-    image TEXT,
-    price NUMERIC,
-    quantity INT,
-    subtotal NUMERIC,
-    is_available BOOLEAN
+CREATE OR REPLACE FUNCTION public.get_cart () RETURNS TABLE (
+  cart_id UUID,
+  cart_item_id UUID,
+  item_id UUID,
+  vendor_id UUID,
+  vendor_name TEXT,
+  food_name TEXT,
+  image TEXT,
+  price NUMERIC,
+  quantity INT,
+  subtotal NUMERIC,
+  is_available BOOLEAN
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 BEGIN
 IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
 
@@ -154,14 +143,11 @@ WHERE
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.update_cart_quantity(p_cart_item_id UUID, p_quantity INT) RETURNS INT LANGUAGE plpgsql SECURITY INVOKER
+CREATE OR REPLACE FUNCTION public.update_cart_quantity (p_cart_item_id UUID, p_quantity INT) RETURNS INT LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_cart_id UUID;
 
@@ -213,14 +199,11 @@ RETURN p_quantity;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.remove_from_cart(p_cart_item_id UUID) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY INVOKER
+CREATE OR REPLACE FUNCTION public.remove_from_cart (p_cart_item_id UUID) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_cart_id UUID;
 
@@ -265,14 +248,11 @@ RETURN TRUE;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.calculate_cart_subtotal(p_cart_id UUID) RETURNS NUMERIC LANGUAGE plpgsql SECURITY INVOKER
+CREATE OR REPLACE FUNCTION public.calculate_cart_subtotal (p_cart_id UUID) RETURNS NUMERIC LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_subtotal NUMERIC;
 
@@ -305,58 +285,54 @@ RETURN v_subtotal;
 
 END;
 
-$$
-;
+$$;
 
 GRANT USAGE ON SCHEMA public TO authenticated;
 
 GRANT
 SELECT
-    ON public.food_items,
-    public.vendors TO authenticated;
+  ON public.food_items,
+  public.vendors TO authenticated;
 
 GRANT
 SELECT
 ,
-INSERT
-    ON public.carts TO authenticated;
+  INSERT ON public.carts TO authenticated;
 
 GRANT
 SELECT
 ,
-INSERT
-,
-    DELETE ON public.cart_items TO authenticated;
+  INSERT,
+  DELETE ON public.cart_items TO authenticated;
 
 REVOKE
-UPDATE
-    ON public.carts,
-    public.cart_items
+UPDATE ON public.carts,
+public.cart_items
 FROM
-    authenticated;
+  authenticated;
 
 GRANT
-UPDATE
-    (updated_at) ON public.carts TO authenticated;
+UPDATE (updated_at) ON public.carts TO authenticated;
 
 GRANT
-UPDATE
-    (quantity) ON public.cart_items TO authenticated;
+UPDATE (quantity) ON public.cart_items TO authenticated;
 
-REVOKE EXECUTE ON FUNCTION public.add_to_cart(UUID, INT),
-public.get_cart(),
-public.update_cart_quantity(UUID, INT),
-public.remove_from_cart(UUID),
-public.calculate_cart_subtotal(UUID)
+REVOKE
+EXECUTE ON FUNCTION public.add_to_cart (UUID, INT),
+public.get_cart (),
+public.update_cart_quantity (UUID, INT),
+public.remove_from_cart (UUID),
+public.calculate_cart_subtotal (UUID)
 FROM
-    PUBLIC,
-    anon,
-    authenticated;
+  PUBLIC,
+  anon,
+  authenticated;
 
-GRANT EXECUTE ON FUNCTION public.add_to_cart(UUID, INT),
-public.get_cart(),
-public.update_cart_quantity(UUID, INT),
-public.remove_from_cart(UUID),
-public.calculate_cart_subtotal(UUID) TO authenticated;
+GRANT
+EXECUTE ON FUNCTION public.add_to_cart (UUID, INT),
+public.get_cart (),
+public.update_cart_quantity (UUID, INT),
+public.remove_from_cart (UUID),
+public.calculate_cart_subtotal (UUID) TO authenticated;
 
 COMMIT;
