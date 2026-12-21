@@ -1,7 +1,9 @@
 import { fetchTransactions } from "../../lib/dashboard";
 import { useState, useEffect } from "preact/hooks";
+import { Pencil } from "lucide-preact";
 import { TextField } from "../../components/TextField";
 import { Button } from "../../components/Buttons";
+import { EditTransactionModal } from "./EditTransactionModal";
 
 const dateFormatter = new Intl.DateTimeFormat("en-MY", {
   dateStyle: "medium",
@@ -14,6 +16,7 @@ export function Dashboard() {
   const [error, setError] = useState(null);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [editingTx, setEditingTx] = useState(null);
 
   useEffect(() => {
     if (dateFrom && dateTo && dateFrom > dateTo) {
@@ -81,14 +84,16 @@ export function Dashboard() {
                 <th>Customer</th>
                 <th>Restaurant Name</th>
                 <th class="num">Amount (RM)</th>
+                <th>Order Status</th>
                 <th>Payment Status</th>
                 <th>Datetime</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               {transactions.length === 0 ? (
                 <tr>
-                  <td colspan="5" class="empty">
+                  <td colspan="7" class="empty">
                     No transactions found.
                   </td>
                 </tr>
@@ -99,10 +104,22 @@ export function Dashboard() {
                     <td>{tx.vendor_name}</td>
                     <td class="num">{Number(tx.total_amount).toFixed(2)}</td>
                     <td style="text-transform: capitalize">
+                      {tx.order_status?.replaceAll("_", " ")}
+                    </td>
+                    <td style="text-transform: capitalize">
                       {tx.payment_status}
                     </td>
                     <td>
                       {dateFormatter.format(new Date(tx.transaction_datetime))}
+                    </td>
+                    <td>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setEditingTx(tx)}
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </Button>
                     </td>
                   </tr>
                 ))
@@ -111,6 +128,17 @@ export function Dashboard() {
           </table>
         </div>
       </div>
+      <EditTransactionModal
+        transaction={editingTx}
+        onClose={() => setEditingTx(null)}
+        onSaved={(updated) =>
+          setTransactions((prev) =>
+            prev.map((tx) =>
+              tx.transaction_id === updated.transaction_id ? updated : tx,
+            ),
+          )
+        }
+      />
     </div>
   );
 }
