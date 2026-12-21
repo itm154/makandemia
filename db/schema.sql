@@ -106,10 +106,3 @@ CREATE TABLE IF NOT EXISTS public.transaction_items (
   quantity INT NOT NULL,
   unit_price DECIMAL(10, 2) NOT NULL
 );
-
-CREATE TABLE IF NOT EXISTS public.receipts (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  transaction_id UUID NOT NULL UNIQUE REFERENCES public.transactions (id) ON DELETE RESTRICT,
-  receipt_number BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
-  issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);

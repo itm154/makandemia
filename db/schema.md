@@ -117,17 +117,6 @@
 | `quantity`       | `int4`    |             |
 | `unit_price`     | `numeric` |             |
 
-## Table `receipts`
-
-### Columns
-
-| Name             | Type          | Constraints |
-| ---------------- | ------------- | ----------- |
-| `id`             | `uuid`        | Primary     |
-| `transaction_id` | `uuid`        | Unique      |
-| `receipt_number` | `int8`        | Unique      |
-| `issued_at`      | `timestamptz` |             |
-
 ## Custom Types / Enums
 
 ### `user_role`
@@ -240,9 +229,3 @@
 | `transaction_items_select_scoped` | SELECT  | authenticated | PERMISSIVE | `((EXISTS ( SELECT 1 FROM transactions t WHERE (t.id = transaction_items.transaction_id))) OR is_admin())` | —                                                                                                                                                 |
 | `transaction_items_insert_own`    | INSERT  | authenticated | PERMISSIVE | —                                                                                                          | `(EXISTS (SELECT 1 FROM transactions t WHERE t.id = transaction_items.transaction_id AND t.user_id = auth.uid() AND t.order_status = 'pending'))` |
 | `transaction_items_delete_admin`  | DELETE  | authenticated | PERMISSIVE | `is_admin()`                                                                                               | —                                                                                                                                                 |
-
-### `receipts`
-
-| Policy                        | Command | Roles         | Action     | USING                                                                                                           | WITH CHECK |
-| ----------------------------- | ------- | ------------- | ---------- | --------------------------------------------------------------------------------------------------------------- | ---------- |
-| `Customers view own receipts` | SELECT  | authenticated | PERMISSIVE | `(EXISTS (SELECT 1 FROM transactions t WHERE ((t.id = receipts.transaction_id) AND (t.user_id = auth.uid()))))` | —          |

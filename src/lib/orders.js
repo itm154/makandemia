@@ -22,10 +22,6 @@ export async function fetchUserReceipts(userId) {
     .select(
       `
       ${BASE_TRANSACTION_SELECT},
-      receipts!inner(
-        receipt_number,
-        issued_at
-      ),
       vendors(name)
     `,
     )
@@ -43,10 +39,6 @@ export async function fetchVendorTransactions(vendorId) {
     .select(
       `
       ${BASE_TRANSACTION_SELECT},
-      receipts(
-        receipt_number,
-        issued_at
-      ),
       profiles(username)
     `,
     )

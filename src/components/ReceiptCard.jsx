@@ -18,8 +18,6 @@ function printReceipt(event) {
 }
 
 export function ReceiptCard({ title, receipt }) {
-  const receiptNumber = receipt.receipts?.receipt_number;
-  const timestamp = receipt.receipts?.issued_at || receipt.transaction_datetime;
   const isPaid = !receipt.payment_status || receipt.payment_status === "paid";
 
   return (
@@ -38,10 +36,8 @@ export function ReceiptCard({ title, receipt }) {
       </div>
 
       <div class="my-3 flex justify-between">
-        <p class="text-tx-2 text-sm">
-          {receiptNumber != null
-            ? `Receipt #${receiptNumber}`
-            : `Order: ${receipt.order_status?.replaceAll("_", " ")}`}
+        <p class="text-tx-2 text-sm capitalize">
+          Order: {receipt.order_status?.replaceAll("_", " ")}
         </p>
 
         <span
@@ -52,8 +48,7 @@ export function ReceiptCard({ title, receipt }) {
       </div>
 
       <p class="text-tx-2 mb-3 text-sm">
-        {receiptNumber != null ? "Issued: " : "Ordered: "}
-        {formatDateTime(timestamp)}
+        Ordered: {formatDateTime(receipt.transaction_datetime)}
       </p>
 
       <hr class="border-ui-3 my-3" />
