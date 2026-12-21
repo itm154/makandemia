@@ -46,7 +46,7 @@ export function Profile() {
     let cancelled = false;
     supabase
       .from("profiles")
-      .select("address, role")
+      .select("username, address, role")
       .eq("id", user.id)
       .single()
       .then(({ data, error }) => {
@@ -56,6 +56,7 @@ export function Profile() {
           return;
         }
         sync({
+          username: data?.username ?? user.user_metadata?.username ?? "",
           address: data?.address ?? "",
           role: data?.role ?? "",
         });
@@ -85,20 +86,12 @@ export function Profile() {
     if (changed.username) authUpdates.data = { username: changes.username };
 
     const profileUpdates = {};
+    if (changed.username) profileUpdates.username = changes.username;
     if (changed.address) profileUpdates.address = changes.address || null;
     if (changed.role) profileUpdates.role = values.role;
 
     setError("");
     setUpdateLoading(true);
-
-    if (Object.keys(authUpdates).length > 0) {
-      const { error } = await supabase.auth.updateUser(authUpdates);
-      if (error) {
-        setError(error.message);
-        setUpdateLoading(false);
-        return;
-      }
-    }
 
     if (Object.keys(profileUpdates).length > 0) {
       const { error } = await supabase
@@ -112,9 +105,19 @@ export function Profile() {
         return;
       }
       sync({
+        username: changed.username ? changes.username : values.username,
         address: changed.address ? changes.address : values.address,
         role: values.role,
       });
+    }
+
+    if (Object.keys(authUpdates).length > 0) {
+      const { error } = await supabase.auth.updateUser(authUpdates);
+      if (error) {
+        setError(error.message);
+        setUpdateLoading(false);
+        return;
+      }
     }
 
     setUpdateLoading(false);
