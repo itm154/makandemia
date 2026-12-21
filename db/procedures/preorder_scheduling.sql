@@ -284,7 +284,7 @@ FROM
     public.transactions t
 WHERE
     t.timeslot_id = p_timeslot_id
-    AND t.schedule_type = 'scheduled'
+    AND t.scheduling_type = 'scheduled'
     AND t.order_status <> 'cancelled';
 
 -- Do not change the date/time of an already booked slot
@@ -395,7 +395,7 @@ FROM
     public.transactions t
 WHERE
     t.timeslot_id = p_timeslot_id
-    AND t.schedule_type = 'scheduled'
+    AND t.scheduling_type = 'scheduled'
     AND t.order_status <> 'cancelled';
 
 IF v_booked_orders > 0 THEN RAISE EXCEPTION 'Cannot deactivate a timeslot with existing orders.';

@@ -3,7 +3,7 @@ BEGIN;
 -- 1. Get Rider Profile
 CREATE OR REPLACE FUNCTION public.get_rider_profile () RETURNS TABLE (
   rider_id UUID,
-  full_name TEXT,
+  username TEXT,
   rider_status public.rider_status
 ) LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET
@@ -16,7 +16,7 @@ END IF;
 RETURN QUERY
 SELECT
     r.id,
-    p.full_name,
+    p.username,
     r.status
 FROM
     public.riders r

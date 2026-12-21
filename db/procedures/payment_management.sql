@@ -168,7 +168,7 @@ END IF;
 -- Check payment method
 IF v_payment_method IS DISTINCT
 FROM
-    'cash' THEN RAISE EXCEPTION 'This transaction does not use cash payment.';
+    'cod' THEN RAISE EXCEPTION 'This transaction does not use cash on delivery payment.';
 
 END IF;
 
@@ -254,10 +254,10 @@ AND NOT(
 
 END IF;
 
--- Only online paments can use this function
+-- Only online banking payments can use this function
 IF v_payment_method IS DISTINCT
 FROM
-    'online' THEN RAISE EXCEPTION 'This transaction does not use online payment.';
+    'online_banking' THEN RAISE EXCEPTION 'This transaction does not use online banking payment.';
 
 END IF;
 
