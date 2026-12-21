@@ -1,18 +1,24 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { fetchVendorById } from "../../lib/vendors";
+import { deleteFoodItem, fetchVendorById } from "../../lib/vendors";
+import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { useToast } from "../../context/ToastContext";
 import { useLocation } from "preact-iso";
 
 import { NotFound } from "../_404";
 
 import { Button } from "../../components/Buttons";
+import { ConfirmModal } from "../../components/ConfirmModal";
 import { TextField } from "../../components/TextField";
 
-import { ArrowLeft, Search } from "lucide-preact";
+import { ArrowLeft, Search, Plus, Trash } from "lucide-preact";
 
 import { FoodCard } from "../../components/FoodCard";
+import { FoodItemModal } from "./FoodItemModal";
 
 export function Restaurant({ id }) {
+  const { user, role } = useAuth();
+  const { showToast } = useToast();
   const {
     byItemId: cartByItem,
     busyItemId,
@@ -25,6 +31,10 @@ export function Restaurant({ id }) {
   const [error, setError] = useState(null);
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("name");
+  const [foodModalOpen, setFoodModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [deletingItem, setDeletingItem] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const { route } = useLocation();
 
@@ -50,10 +60,14 @@ export function Restaurant({ id }) {
     };
   }, [id]);
 
+  const isOwner = Boolean(
+    user && role === "vendor" && vendor?.user_id === user.id,
+  );
+
   const filteredItems = useMemo(() => {
     const q = query.toLowerCase();
     const filtered = (vendor?.food_items ?? []).filter((item) => {
-      if (!item.is_available) return false;
+      if (!isOwner && !item.is_available) return false;
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
@@ -68,10 +82,34 @@ export function Restaurant({ id }) {
       }
       return a.name.localeCompare(b.name);
     });
-  }, [vendor, query, sortBy]);
+  }, [vendor, query, sortBy, isOwner]);
 
   if (loading) return <p class="text-tx-2 text-sm">Loading...</p>;
   if (error || !vendor) return <NotFound />;
+
+  const handleConfirmDelete = async () => {
+    if (!deletingItem) return;
+    setDeleting(true);
+    try {
+      await deleteFoodItem(deletingItem.id);
+      setVendor((prev) => ({
+        ...prev,
+        food_items: (prev.food_items ?? []).filter(
+          (i) => i.id !== deletingItem.id,
+        ),
+      }));
+      showToast(`Deleted "${deletingItem.name}".`);
+      setDeletingItem(null);
+    } catch (err) {
+      showToast(err.message || "Delete failed.", {
+        variant: "error",
+        duration: 4000,
+      });
+      setDeletingItem(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <div class="mx-auto flex max-w-6xl flex-col gap-4">
@@ -139,8 +177,25 @@ export function Restaurant({ id }) {
 
       {cartError && <p class="text-re text-sm">{cartError}</p>}
 
-      {filteredItems.length > 0 ? (
+      {filteredItems.length > 0 || isOwner ? (
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {isOwner && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingItem(null);
+                setFoodModalOpen(true);
+              }}
+              class="bg-bg border-ui-3 hover:border-gr flex flex-row overflow-hidden rounded-2xl border text-left transition-colors hover:cursor-pointer"
+            >
+              <div class="bg-bg-2 m-auto flex h-full min-h-32 w-32 shrink-0">
+                <Plus class="m-auto" size={32} />
+              </div>
+              <div class="m-auto flex min-w-0 flex-1 flex-col justify-between p-4">
+                <h1 class="text-xl select-none">Add more items</h1>
+              </div>
+            </button>
+          )}
           {filteredItems.map((item) => (
             <FoodCard
               key={item.id}
@@ -149,10 +204,21 @@ export function Restaurant({ id }) {
               image={item.image}
               category={item.category}
               price={item.price}
-              quantity={cartByItem[item.id]?.quantity ?? 0}
-              busy={busyItemId === item.id}
-              onIncrement={() => increment(item.id)}
-              onDecrement={() => decrement(item.id)}
+              available={item.is_available}
+              {...(isOwner
+                ? {
+                    onEdit: () => {
+                      setEditingItem(item);
+                      setFoodModalOpen(true);
+                    },
+                    onDelete: () => setDeletingItem(item),
+                  }
+                : {
+                    quantity: cartByItem[item.id]?.quantity ?? 0,
+                    busy: busyItemId === item.id,
+                    onIncrement: () => increment(item.id),
+                    onDecrement: () => decrement(item.id),
+                  })}
             />
           ))}
         </div>
@@ -161,6 +227,43 @@ export function Restaurant({ id }) {
           <Search class="h-4 w-4" />
           <span>No items match your search.</span>
         </div>
+      )}
+      {isOwner && (
+        <>
+          <FoodItemModal
+            open={foodModalOpen}
+            item={editingItem}
+            vendorId={vendor.id}
+            userId={user.id}
+            onClose={() => {
+              setFoodModalOpen(false);
+              setEditingItem(null);
+            }}
+            onSaved={(saved) =>
+              setVendor((prev) => {
+                const items = prev.food_items ?? [];
+                const exists = items.some((i) => i.id === saved.id);
+                return {
+                  ...prev,
+                  food_items: exists
+                    ? items.map((i) => (i.id === saved.id ? saved : i))
+                    : [...items, saved],
+                };
+              })
+            }
+          />
+          <ConfirmModal
+            open={Boolean(deletingItem)}
+            title="Delete Food Item"
+            description={`Are you sure you want to permanently delete "${deletingItem?.name}"?`}
+            confirmLabel="Delete"
+            loadingLabel="Deleting..."
+            confirmIcon={Trash}
+            loading={deleting}
+            onConfirm={handleConfirmDelete}
+            onClose={() => setDeletingItem(null)}
+          />
+        </>
       )}
     </div>
   );

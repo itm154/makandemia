@@ -234,6 +234,33 @@ END;
 
 $$;
 
+CREATE OR REPLACE FUNCTION public.delete_food_item (p_item_id UUID) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY INVOKER
+SET
+  search_path = '' AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Please log in first';
+  END IF;
+
+  DELETE FROM public.food_items f
+  WHERE f.id = p_item_id
+    AND EXISTS (
+      SELECT 1
+      FROM public.vendors v
+      JOIN public.profiles p ON p.id = v.user_id
+      WHERE v.id = f.vendor_id
+        AND v.user_id = auth.uid()
+        AND p.role = 'vendor'
+    );
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Food item not found or access denied';
+  END IF;
+
+  RETURN TRUE;
+END;
+$$;
+
 GRANT INSERT ON public.food_items TO authenticated;
 
 REVOKE
@@ -255,7 +282,8 @@ REVOKE
 EXECUTE ON FUNCTION public.add_food_item (TEXT, NUMERIC, TEXT, TEXT, TEXT),
 public.get_food_items (UUID, BOOLEAN),
 public.update_food_item (UUID, TEXT, NUMERIC, TEXT, TEXT, TEXT, BOOLEAN),
-public.remove_food_item (UUID)
+public.remove_food_item (UUID),
+public.delete_food_item (UUID)
 FROM
   PUBLIC,
   anon,
@@ -264,7 +292,8 @@ FROM
 GRANT
 EXECUTE ON FUNCTION public.add_food_item (TEXT, NUMERIC, TEXT, TEXT, TEXT),
 public.update_food_item (UUID, TEXT, NUMERIC, TEXT, TEXT, TEXT, BOOLEAN),
-public.remove_food_item (UUID) TO authenticated;
+public.remove_food_item (UUID),
+public.delete_food_item (UUID) TO authenticated;
 
 GRANT
 EXECUTE ON FUNCTION public.get_food_items (UUID, BOOLEAN) TO anon,
