@@ -8,6 +8,8 @@ CREATE TYPE public.scheduling_type AS ENUM('asap', 'scheduled');
 
 CREATE TYPE public.payment_status AS ENUM('pending', 'paid', 'failed', 'refunded');
 
+CREATE TYPE public.payment_method AS ENUM('cod', 'online_banking');
+
 CREATE TYPE public.order_status AS ENUM(
   'pending',
   'confirmed',
@@ -92,6 +94,7 @@ CREATE TABLE IF NOT EXISTS public.transactions (
   subtotal DECIMAL(10, 2) NOT NULL,
   discount_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
   total_amount DECIMAL(10, 2) NOT NULL,
+  payment_method public.payment_method,
   payment_status public.payment_status NOT NULL DEFAULT 'pending',
   order_status public.order_status NOT NULL DEFAULT 'pending'
 );

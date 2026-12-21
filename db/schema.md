@@ -101,6 +101,7 @@
 | `subtotal`             | `numeric`         |             |
 | `discount_amount`      | `numeric`         |             |
 | `total_amount`         | `numeric`         |             |
+| `payment_method`       | `payment_method`  | Nullable    |
 | `payment_status`       | `payment_status`  |             |
 | `order_status`         | `order_status`    |             |
 
@@ -148,6 +149,10 @@
 ### `payment_status`
 
 `pending` | `paid` | `failed` | `refunded`
+
+### `payment_method`
+
+`cod` | `online_banking`
 
 ### `order_status`
 
