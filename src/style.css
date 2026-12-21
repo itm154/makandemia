@@ -275,4 +275,93 @@
       width: calc(100% - 2rem);
     }
   }
+
+  .toast {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--toast-accent, var(--theme-gr));
+    background-color: var(--theme-bg-2);
+    color: var(--theme-tx);
+  }
+
+  .toast-icon {
+    flex-shrink: 0;
+    color: var(--toast-accent, var(--theme-gr));
+  }
+
+  .toast-message {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+  }
+
+  .toast-success {
+    --toast-accent: var(--theme-gr);
+  }
+
+  .toast-error {
+    --toast-accent: var(--theme-re);
+  }
+
+  .toast-warning {
+    --toast-accent: var(--theme-ye);
+  }
+
+  .toast-info {
+    --toast-accent: var(--theme-bl);
+  }
+}
+
+@page {
+  size: 120mm 220mm;
+  margin: 8mm;
+}
+
+@media print {
+  html:has(.receipt-printing),
+  body:has(.receipt-printing) {
+    background: white !important;
+    color: black !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+
+  #app:has(.receipt-printing) > header {
+    display: none !important;
+  }
+
+  #app:has(.receipt-printing) > main {
+    padding: 0 !important;
+  }
+
+  .receipts-page:has(.receipt-printing) {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .receipts-page > :not(.receipt-printing) {
+    display: none !important;
+  }
+
+  .receipt-printing {
+    background: white !important;
+    color: black !important;
+    border: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    break-inside: avoid;
+  }
+
+  .receipt-printing * {
+    color: black !important;
+  }
 }

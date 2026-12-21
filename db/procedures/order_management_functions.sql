@@ -1,19 +1,16 @@
-BEGIN
-;
+BEGIN;
 
-CREATE
-OR REPLACE FUNCTION public.get_vendor_orders() RETURNS TABLE (
-    transaction_id UUID,
-    order_type public.order_type,
-    scheduling_type public.scheduling_type,
-    transaction_datetime TIMESTAMPTZ,
-    total_amount NUMERIC,
-    payment_status public.payment_status,
-    order_status public.order_status
+CREATE OR REPLACE FUNCTION public.get_vendor_orders () RETURNS TABLE (
+  transaction_id UUID,
+  order_type public.order_type,
+  scheduling_type public.scheduling_type,
+  transaction_datetime TIMESTAMPTZ,
+  total_amount NUMERIC,
+  payment_status public.payment_status,
+  order_status public.order_status
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 BEGIN
 IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
 
@@ -51,20 +48,17 @@ ORDER BY
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.get_vendor_order_details(p_transaction_id UUID) RETURNS TABLE (
-    item_id UUID,
-    food_name TEXT,
-    quantity INT,
-    unit_price NUMERIC,
-    subtotal NUMERIC
+CREATE OR REPLACE FUNCTION public.get_vendor_order_details (p_transaction_id UUID) RETURNS TABLE (
+  item_id UUID,
+  food_name TEXT,
+  quantity INT,
+  unit_price NUMERIC,
+  subtotal NUMERIC
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 BEGIN
 IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please log in first';
 
@@ -88,26 +82,23 @@ END IF;
 RETURN QUERY
 SELECT
     ti.item_id,
-    f.name,
+    COALESCE(f.name, 'Deleted item'),
     ti.quantity,
     ti.unit_price,
     ti.quantity * ti.unit_price
 FROM
     public.transaction_items ti
-    JOIN public.food_items f ON ti.item_id = f.id
+    LEFT JOIN public.food_items f ON ti.item_id = f.id
 WHERE
     ti.transaction_id = p_transaction_id;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.claim_delivery(p_transaction_id UUID) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
+CREATE OR REPLACE FUNCTION public.claim_delivery (p_transaction_id UUID) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_rider_id UUID;
 
@@ -159,17 +150,14 @@ RETURN v_claimed_id;
 
 END;
 
-$$
-;
+$$;
 
-CREATE
-OR REPLACE FUNCTION public.update_order_status(
-    p_transaction_id UUID,
-    p_new_status public.order_status
+CREATE OR REPLACE FUNCTION public.update_order_status (
+  p_transaction_id UUID,
+  p_new_status public.order_status
 ) RETURNS public.order_status LANGUAGE plpgsql SECURITY DEFINER
 SET
-    search_path = '' AS
-$$
+  search_path = '' AS $$
 DECLARE
 v_status public.order_status;
 
@@ -197,14 +185,16 @@ SELECT
     t.order_type,
     t.payment_status,
     t.rider_id,
-    (
+    COALESCE(
         v.user_id = auth.uid()
-        AND vp.role = 'vendor'
+        AND vp.role = 'vendor',
+        FALSE
     ),
-    (
+    COALESCE(
         r.user_id = auth.uid()
         AND rp.role = 'rider'
-        AND r.status <> 'suspended'
+        AND r.status <> 'suspended',
+        FALSE
     ) INTO v_status,
     v_order_type,
     v_payment,
@@ -213,8 +203,8 @@ SELECT
     v_is_rider
 FROM
     public.transactions t
-    JOIN public.vendors v ON t.vendor_id = v.id
-    JOIN public.profiles vp ON vp.id = v.user_id
+    LEFT JOIN public.vendors v ON t.vendor_id = v.id
+    LEFT JOIN public.profiles vp ON vp.id = v.user_id
     LEFT JOIN public.riders r ON t.rider_id = r.id
     LEFT JOIN public.profiles rp ON rp.id = r.user_id
 WHERE
@@ -313,26 +303,27 @@ RETURN p_new_status;
 
 END;
 
-$$
-;
+$$;
 
 GRANT
 SELECT
-    ON public.transactions,
-    public.transaction_items TO authenticated;
+  ON public.transactions,
+  public.transaction_items TO authenticated;
 
-REVOKE EXECUTE ON FUNCTION public.get_vendor_orders(),
-public.get_vendor_order_details(UUID),
-public.claim_delivery(UUID),
-public.update_order_status(UUID, public.order_status)
+REVOKE
+EXECUTE ON FUNCTION public.get_vendor_orders (),
+public.get_vendor_order_details (UUID),
+public.claim_delivery (UUID),
+public.update_order_status (UUID, public.order_status)
 FROM
-    PUBLIC,
-    anon,
-    authenticated;
+  PUBLIC,
+  anon,
+  authenticated;
 
-GRANT EXECUTE ON FUNCTION public.get_vendor_orders(),
-public.get_vendor_order_details(UUID),
-public.claim_delivery(UUID),
-public.update_order_status(UUID, public.order_status) TO authenticated;
+GRANT
+EXECUTE ON FUNCTION public.get_vendor_orders (),
+public.get_vendor_order_details (UUID),
+public.claim_delivery (UUID),
+public.update_order_status (UUID, public.order_status) TO authenticated;
 
 COMMIT;

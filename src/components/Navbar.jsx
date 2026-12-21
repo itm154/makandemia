@@ -1,13 +1,23 @@
 import { useEffect, useState } from "preact/hooks";
 
+import { useCart } from "../context/CartContext";
 import { useLocation } from "preact-iso";
-import { ShoppingCart, Globe, Sun, Moon, User, LogIn } from "lucide-preact";
+import {
+  ShoppingCart,
+  Globe,
+  Sun,
+  Moon,
+  User,
+  LogIn,
+  ReceiptText,
+} from "lucide-preact";
 
 import { Button } from "./Buttons";
 import { useAuth } from "../context/AuthContext";
 
 export function Navbar() {
   const { url } = useLocation();
+  const { totalCount } = useCart();
 
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem("theme");
@@ -35,16 +45,37 @@ export function Navbar() {
             <Globe class="navbar-btn-icon" />
             <span class="hidden sm:inline">Browse</span>
           </a>
+          {user && (
+            <a
+              href="/orders"
+              className={url === "/orders" ? "navbar-btn active" : "navbar-btn"}
+            >
+              <ReceiptText class="navbar-btn-icon" />
+              <span class="hidden sm:inline">My Orders</span>
+            </a>
+          )}
         </div>
-        <h1 class="pointer-events-none absolute left-1/2 -translate-x-1/2 truncate px-2 text-base select-none sm:px-3 sm:text-lg">
-          Makandemia
+
+        <h1 class="flex min-w-0 flex-1 items-center justify-center gap-2 px-2 text-base select-none sm:text-lg">
+          <span class="truncate">Makandemia</span>
         </h1>
+
         <div class="flex flex-row items-center gap-1 sm:gap-2">
           <a
             href="/cart"
+            aria-label={`Cart (${totalCount} items)`}
             className={url === "/cart" ? "navbar-btn active" : "navbar-btn"}
           >
-            <ShoppingCart class="navbar-btn-icon" />
+            <span class="relative inline-flex">
+              <ShoppingCart class="navbar-btn-icon" />
+
+              {totalCount > 0 && (
+                <span class="bg-gr text-bg absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+                  {totalCount}
+                </span>
+              )}
+            </span>
+
             <span class="hidden sm:inline">Cart</span>
           </a>
           {user ? (

@@ -92,13 +92,17 @@ export function Restaurant({ id }) {
           <ArrowLeft />
           Back to Browse
         </Button>
-        <div class="text-tx absolute bottom-4 left-4 flex flex-col">
-          <h1 class="text-2xl font-bold">{vendor.name}</h1>
-          {vendor.address && <p class="text-sm">{vendor.address}</p>}
+        <div class="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
+          <div class="text-tx flex min-w-0 flex-1 flex-col">
+            <h1 class="text-2xl font-bold">{vendor.name}</h1>
+            {vendor.address && <p class="text-sm">{vendor.address}</p>}
+          </div>
+          {vendor.category && (
+            <span class="text-tx bg-bg border-ui-3 shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
+              {vendor.category}
+            </span>
+          )}
         </div>
-        <span class="text-tx bg-bg border-ui-3 absolute right-4 bottom-4 rounded-full px-3 py-1 text-xs font-semibold">
-          {vendor.category}
-        </span>
       </div>
 
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
