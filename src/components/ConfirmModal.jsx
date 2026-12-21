@@ -1,11 +1,15 @@
-import { Trash, X } from "lucide-preact";
+import { X } from "lucide-preact";
 import { Button } from "./Buttons";
 import { Modal } from "./Modal";
 
-export function ConfirmDeleteModal({
+export function ConfirmModal({
   open,
   title,
   description,
+  confirmLabel = "Confirm",
+  loadingLabel = "Loading...",
+  confirmVariant = "destructive",
+  confirmIcon: ConfirmIcon = null,
   loading = false,
   onConfirm,
   onClose,
@@ -16,13 +20,13 @@ export function ConfirmDeleteModal({
 
       <div class="flex flex-row gap-2 pt-1">
         <Button
-          variant="destructive"
+          variant={confirmVariant}
           type="button"
           disabled={loading}
           onClick={onConfirm}
         >
-          <Trash />
-          {loading ? "Deleting..." : "Delete"}
+          {ConfirmIcon && <ConfirmIcon />}
+          {loading ? loadingLabel : confirmLabel}
         </Button>
         <Button
           variant="secondary"

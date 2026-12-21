@@ -9,7 +9,7 @@ import { useState, useEffect } from "preact/hooks";
 import { Pencil, Trash } from "lucide-preact";
 import { TextField } from "../../components/TextField";
 import { Button } from "../../components/Buttons";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
+import { ConfirmModal } from "../../components/ConfirmModal";
 import { EditTransactionModal } from "./EditTransactionModal";
 import { EditUserModal } from "./EditUserModal";
 import { TransactionsChart } from "./TransactionsChart";
@@ -328,7 +328,7 @@ export function Dashboard() {
           setStatsRefresh((n) => n + 1);
         }}
       />
-      <ConfirmDeleteModal
+      <ConfirmModal
         open={Boolean(deleteTarget)}
         title={
           deleteTarget?.type === "user" ? "Delete User" : "Delete Transaction"
@@ -340,6 +340,9 @@ export function Dashboard() {
               ? `Are you sure you want to permanently delete this transaction for ${deleteTarget.item.customer_username} (RM ${Number(deleteTarget.item.total_amount).toFixed(2)})?`
               : ""
         }
+        confirmLabel="Delete"
+        loadingLabel="Deleting..."
+        confirmIcon={Trash}
         loading={deleting}
         onConfirm={handleConfirmDelete}
         onClose={() => setDeleteTarget(null)}

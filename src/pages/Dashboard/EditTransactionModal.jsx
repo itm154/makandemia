@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { Save, X } from "lucide-preact";
 import { Button } from "../../components/Buttons";
+import { Modal } from "../../components/Modal";
 import { updateTransaction } from "../../lib/dashboard";
 import { useFormChanges } from "../../hooks/useFormChanges";
 
@@ -41,15 +42,6 @@ export function EditTransactionModal({ transaction, onClose, onSaved }) {
     setError("");
   }, [transaction, reset]);
 
-  useEffect(() => {
-    if (!transaction) return;
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [transaction, onClose]);
-
   if (!transaction) return null;
 
   const handleSubmit = async (e) => {
@@ -79,101 +71,94 @@ export function EditTransactionModal({ transaction, onClose, onSaved }) {
   };
 
   return (
-    <div
-      class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
+    <Modal
+      open={Boolean(transaction)}
+      title="Edit Transaction"
+      onClose={onClose}
+      disableClose={loading}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        class="bg-bg-2 flex w-full max-w-md flex-col gap-4 rounded-4xl p-6"
-      >
-        <div class="flex items-center justify-between">
-          <h2 class="text-2xl font-semibold">Edit Transaction</h2>
-          <Button onClick={onClose} variant="secondary">
-            <X />
-          </Button>
+      <p class="text-tx-2 text-sm">
+        {transaction.customer_username} · {transaction.vendor_name} · RM{" "}
+        {Number(transaction.total_amount).toFixed(2)}
+      </p>
+
+      <form onSubmit={handleSubmit} class="flex flex-col gap-4">
+        <div class="flex flex-col gap-0.5">
+          <label class="px-1" for="tx-order-status">
+            Order Status
+          </label>
+          <select
+            id="tx-order-status"
+            class="text-input"
+            value={values.orderStatus}
+            onChange={(e) => setField("orderStatus", e.currentTarget.value)}
+          >
+            {ORDER_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s.replaceAll("_", " ")}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <p class="text-tx-2 text-sm">
-          {transaction.customer_username} · {transaction.vendor_name} · RM{" "}
-          {Number(transaction.total_amount).toFixed(2)}
-        </p>
+        <div class="flex flex-col gap-0.5">
+          <label class="px-1" for="tx-payment-status">
+            Payment Status
+          </label>
+          <select
+            id="tx-payment-status"
+            class="text-input"
+            value={values.paymentStatus}
+            onChange={(e) => setField("paymentStatus", e.currentTarget.value)}
+          >
+            {PAYMENT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <form onSubmit={handleSubmit} class="flex flex-col gap-4">
-          <div class="flex flex-col gap-0.5">
-            <label class="px-1" for="tx-order-status">
-              Order Status
-            </label>
-            <select
-              id="tx-order-status"
-              class="text-input"
-              value={values.orderStatus}
-              onChange={(e) => setField("orderStatus", e.currentTarget.value)}
-            >
-              {ORDER_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s.replaceAll("_", " ")}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div class="flex flex-col gap-0.5">
+          <label class="px-1" for="tx-payment-method">
+            Payment Method
+          </label>
+          <select
+            id="tx-payment-method"
+            class="text-input"
+            value={values.paymentMethod}
+            onChange={(e) => setField("paymentMethod", e.currentTarget.value)}
+          >
+            {PAYMENT_METHODS.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          <div class="flex flex-col gap-0.5">
-            <label class="px-1" for="tx-payment-status">
-              Payment Status
-            </label>
-            <select
-              id="tx-payment-status"
-              class="text-input"
-              value={values.paymentStatus}
-              onChange={(e) => setField("paymentStatus", e.currentTarget.value)}
-            >
-              {PAYMENT_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
+        {error && <div class="text-re text-sm">{error}</div>}
 
-          <div class="flex flex-col gap-0.5">
-            <label class="px-1" for="tx-payment-method">
-              Payment Method
-            </label>
-            <select
-              id="tx-payment-method"
-              class="text-input"
-              value={values.paymentMethod}
-              onChange={(e) => setField("paymentMethod", e.currentTarget.value)}
-            >
-              {PAYMENT_METHODS.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {error && <div class="text-re text-sm">{error}</div>}
-
-          <div class="flex flex-row gap-2 pt-1">
-            <Button
-              variant="primary"
-              type="submit"
-              disabled={loading || !hasChanges}
-            >
-              <Save />
-              {loading ? "Saving..." : "Save"}
-            </Button>
-            <Button variant="secondary" type="button" onClick={onClose}>
-              <X />
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div class="flex flex-row gap-2 pt-1">
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={loading || !hasChanges}
+          >
+            <Save />
+            {loading ? "Saving..." : "Save"}
+          </Button>
+          <Button
+            variant="secondary"
+            type="button"
+            disabled={loading}
+            onClick={onClose}
+          >
+            <X />
+            Cancel
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

@@ -7,6 +7,7 @@ import { RadioGroup } from "./RadioGroup";
 import { TextField } from "./TextField";
 
 import { isPasswordValid } from "../lib/checkFields";
+import { useToast } from "../context/ToastContext";
 
 import { LogIn, X } from "lucide-preact";
 
@@ -25,6 +26,7 @@ export function AuthModal({ isOpen, onClose }) {
   const [role, setRole] = useState("customer");
   const [error, setError] = useState("");
   const [isLogin, setIsLogin] = useState(true);
+  const { showToast } = useToast();
 
   const passwordMismatch = password.length > 0 && password !== confirmPassword;
   const passwordInvalid = !isPasswordValid(password);
@@ -80,6 +82,10 @@ export function AuthModal({ isOpen, onClose }) {
       return;
     }
 
+    showToast("Check your email to confirm your account.", {
+      variant: "info",
+      duration: 4000,
+    });
     handleClose();
   };
 

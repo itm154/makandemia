@@ -12,6 +12,7 @@ import { useFormChanges } from "../hooks/useFormChanges";
 import { TextField } from "./TextField";
 import { TextArea } from "./TextArea";
 import { Button } from "./Buttons";
+import { ConfirmModal } from "./ConfirmModal";
 
 import { Pencil, Trash } from "lucide-preact";
 
@@ -23,6 +24,7 @@ export function VendorForm() {
   const { values, changed, changes, hasChanges, setField, reset } =
     useFormChanges(EMPTY_VENDOR, { trim: ["name", "category", "address"] });
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
@@ -120,8 +122,10 @@ export function VendorForm() {
       setVendor(null);
       reset(EMPTY_VENDOR);
       setStatus("Restaurant deleted.");
+      setConfirmDeleteOpen(false);
     } catch (err) {
       setStatus(`Error: ${err.message}`);
+      setConfirmDeleteOpen(false);
     } finally {
       setSaving(false);
     }
@@ -156,28 +160,41 @@ export function VendorForm() {
         accept="image/*"
         onChange={(e) => setField("file", e.currentTarget.files?.[0] ?? null)}
       />
-      <Button type="submit" disabled={saving || (vendor && !hasChanges)}>
-        <Pencil />
-        {vendor
-          ? saving
-            ? "Updating..."
-            : "Update Restaurant"
-          : saving
-            ? "Creating..."
-            : "Create My Restaurant"}
-      </Button>
-      {vendor && (
-        <Button
-          variant="destructive"
-          type="button"
-          disabled={saving}
-          onClick={handleDelete}
-        >
-          <Trash />
-          Delete Restaurant
+      <div class="flex flex-col gap-2">
+        <Button type="submit" disabled={saving || (vendor && !hasChanges)}>
+          <Pencil />
+          {vendor
+            ? saving
+              ? "Updating..."
+              : "Update Restaurant"
+            : saving
+              ? "Creating..."
+              : "Create My Restaurant"}
         </Button>
-      )}
+        {vendor && (
+          <Button
+            variant="destructive"
+            type="button"
+            disabled={saving}
+            onClick={() => setConfirmDeleteOpen(true)}
+          >
+            <Trash />
+            Delete Restaurant
+          </Button>
+        )}
+      </div>
       {status && <p>{status}</p>}
+      <ConfirmModal
+        open={confirmDeleteOpen}
+        title="Delete Restaurant"
+        description={`Are you sure you want to permanently delete "${vendor?.name}"?`}
+        confirmLabel="Delete"
+        loadingLabel="Deleting..."
+        confirmIcon={Trash}
+        loading={saving}
+        onConfirm={handleDelete}
+        onClose={() => setConfirmDeleteOpen(false)}
+      />
     </form>
   );
 }

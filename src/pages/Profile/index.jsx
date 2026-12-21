@@ -1,4 +1,5 @@
 import { Button } from "../../components/Buttons";
+import { ConfirmModal } from "../../components/ConfirmModal";
 import { PasswordChecklist } from "../../components/PasswordChecklist";
 import { TextField } from "../../components/TextField";
 import { TextArea } from "../../components/TextArea";
@@ -31,6 +32,8 @@ export function Profile() {
     );
   const [confirmPassword, setConfirmPassword] = useState("");
   const [updateLoading, setUpdateLoading] = useState(false);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [logoutLoading, setLogoutLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -120,7 +123,10 @@ export function Profile() {
   };
 
   const handleLogout = async () => {
+    setLogoutLoading(true);
     const { error } = await supabase.auth.signOut();
+    setLogoutLoading(false);
+    setConfirmLogoutOpen(false);
     if (error) console.error("Logout failed:", error.message);
   };
 
@@ -175,26 +181,43 @@ export function Profile() {
           <div class="text-re text-sm">Passwords do not match</div>
         )}
         {error && <div class="text-re text-sm">{error}</div>}
-        <Button
-          variant="primary"
-          type="submit"
-          disabled={
-            updateLoading ||
-            !hasChanges ||
-            passwordMismatch ||
-            passwordInvalid ||
-            usernameInvalid
-          }
-        >
-          <UserRoundPen />
-          {updateLoading ? "Updating Profile..." : "Update profile"}
-        </Button>
+        <div class="flex flex-col gap-2">
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={
+              updateLoading ||
+              !hasChanges ||
+              passwordMismatch ||
+              passwordInvalid ||
+              usernameInvalid
+            }
+          >
+            <UserRoundPen />
+            {updateLoading ? "Updating Profile..." : "Update profile"}
+          </Button>
+          <Button
+            variant="destructive"
+            type="button"
+            onClick={() => setConfirmLogoutOpen(true)}
+          >
+            <LogOut />
+            Log out
+          </Button>
+        </div>
       </form>
-      <Button variant="destructive" type="button" onClick={handleLogout}>
-        <LogOut />
-        Log out
-      </Button>
       {userRole === "vendor" ? <VendorForm /> : <></>}
+      <ConfirmModal
+        open={confirmLogoutOpen}
+        title="Log out"
+        description="Are you sure you want to log out?"
+        confirmLabel="Log out"
+        loadingLabel="Logging out..."
+        confirmIcon={LogOut}
+        loading={logoutLoading}
+        onConfirm={handleLogout}
+        onClose={() => setConfirmLogoutOpen(false)}
+      />
     </div>
   );
 }
