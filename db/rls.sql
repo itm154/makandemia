@@ -116,7 +116,10 @@ FOR UPDATE
 WITH
   CHECK (
     auth.uid () = id
-    AND role <> 'administrator'
+    AND (
+      role <> 'administrator'
+      OR public.is_admin ()
+    )
   );
 
 DROP policy IF EXISTS "profiles_delete_admin" ON public.profiles;

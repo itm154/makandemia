@@ -8,6 +8,7 @@ import { VendorForm } from "../../components/VendorForm";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabase";
 import { useState, useEffect } from "preact/hooks";
+import { useFormChanges } from "../../hooks/useFormChanges";
 
 import { UserRoundPen, LogOut } from "lucide-preact";
 
@@ -23,21 +24,21 @@ const ROLE_OPTIONS = [
 export function Profile() {
   const { user, role: userRole, loading: authLoading } = useAuth();
 
-  const [email, setEmail] = useState("");
-  const [username, setUserName] = useState("");
-  const [address, setAddress] = useState("");
-  const [originalAddress, setOriginalAddress] = useState("");
-  const [role, setRole] = useState("");
-  const [originalRole, setOriginalRole] = useState("");
-  const [password, setPassword] = useState("");
+  const { values, changed, changes, hasChanges, setField, sync } =
+    useFormChanges(
+      { email: "", username: "", address: "", role: "", password: "" },
+      { trim: ["email", "username", "address"] },
+    );
   const [confirmPassword, setConfirmPassword] = useState("");
   const [updateLoading, setUpdateLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!user) return;
-    setEmail(user.email ?? "");
-    setUserName(user.user_metadata?.username ?? "");
+    sync({
+      email: user.email ?? "",
+      username: user.user_metadata?.username ?? "",
+    });
 
     let cancelled = false;
     supabase
@@ -51,54 +52,36 @@ export function Profile() {
           setError(error.message);
           return;
         }
-        const addr = data?.address ?? "";
-        setAddress(addr);
-        setOriginalAddress(addr);
-        const r = data?.role ?? "";
-        setRole(r);
-        setOriginalRole(r);
+        sync({
+          address: data?.address ?? "",
+          role: data?.role ?? "",
+        });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, sync]);
 
   if (authLoading) return null;
   if (!user) return <NotFound />;
 
-  // Only send changed fields
-  const originalEmail = user.email ?? "";
-  const originalUsername = user.user_metadata?.username ?? "";
-
-  const emailChanged = (email ?? "").trim() !== originalEmail;
-  const usernameChanged = (username ?? "").trim() !== originalUsername;
-  const addressChanged = (address ?? "").trim() !== originalAddress;
-  const roleChanged = role !== originalRole;
-  const passwordChanged = password.length > 0;
-  const passwordMismatch = passwordChanged && password !== confirmPassword;
-  const passwordInvalid = passwordChanged && !isPasswordValid(password);
-
-  const hasChanges =
-    emailChanged ||
-    usernameChanged ||
-    addressChanged ||
-    roleChanged ||
-    passwordChanged;
+  const passwordMismatch =
+    changed.password && values.password !== confirmPassword;
+  const passwordInvalid = changed.password && !isPasswordValid(values.password);
 
   const handleUpdateProfile = async (event) => {
     event.preventDefault();
     if (passwordMismatch || passwordInvalid || !hasChanges) return;
 
     const authUpdates = {};
-    if (emailChanged) authUpdates.email = email.trim();
-    if (passwordChanged) authUpdates.password = password;
-    if (usernameChanged) authUpdates.data = { username: username.trim() };
+    if (changed.email) authUpdates.email = changes.email;
+    if (changed.password) authUpdates.password = values.password;
+    if (changed.username) authUpdates.data = { username: changes.username };
 
     const profileUpdates = {};
-    const trimmedAddress = address.trim();
-    if (addressChanged) profileUpdates.address = trimmedAddress || null;
-    if (roleChanged) profileUpdates.role = role;
+    if (changed.address) profileUpdates.address = changes.address || null;
+    if (changed.role) profileUpdates.role = values.role;
 
     setError("");
     setUpdateLoading(true);
@@ -123,17 +106,14 @@ export function Profile() {
         setUpdateLoading(false);
         return;
       }
-      if (addressChanged) {
-        setOriginalAddress(trimmedAddress);
-        setAddress(trimmedAddress);
-      }
-      if (roleChanged) {
-        setOriginalRole(role);
-      }
+      sync({
+        address: changed.address ? changes.address : values.address,
+        role: values.role,
+      });
     }
 
     setUpdateLoading(false);
-    setPassword("");
+    sync({ password: "" });
     setConfirmPassword("");
   };
 
@@ -150,37 +130,37 @@ export function Profile() {
           label="Role"
           name="role"
           options={ROLE_OPTIONS}
-          value={role}
+          value={values.role}
           columns={1}
-          onChange={(e) => setRole(e.currentTarget.value)}
+          onChange={(e) => setField("role", e.currentTarget.value)}
         />
         <TextField
           id="name"
           label="Username:"
-          value={username}
-          onInput={(e) => setUserName(e.currentTarget.value)}
+          value={values.username}
+          onInput={(e) => setField("username", e.currentTarget.value)}
         />
         <TextField
           id="email"
           label="Email:"
-          value={email}
-          onInput={(e) => setEmail(e.currentTarget.value)}
+          value={values.email}
+          onInput={(e) => setField("email", e.currentTarget.value)}
         />
         <TextArea
           id="address"
           label="Address:"
-          value={address}
-          onInput={(e) => setAddress(e.currentTarget.value)}
+          value={values.address}
+          onInput={(e) => setField("address", e.currentTarget.value)}
         />
         <h1 class="mt-4 text-3xl">Change Password</h1>
         <TextField
           type="password"
           id="password"
           label="New Password:"
-          value={password}
-          onInput={(e) => setPassword(e.currentTarget.value)}
+          value={values.password}
+          onInput={(e) => setField("password", e.currentTarget.value)}
         />
-        <PasswordChecklist password={password} />
+        <PasswordChecklist password={values.password} />
         <TextField
           type="password"
           id="confirm-password"

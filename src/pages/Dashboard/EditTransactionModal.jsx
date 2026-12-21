@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { Save, X } from "lucide-preact";
 import { Button } from "../../components/Buttons";
 import { updateTransaction } from "../../lib/dashboard";
+import { useFormChanges } from "../../hooks/useFormChanges";
 
 const ORDER_STATUSES = [
   "pending",
@@ -22,19 +23,23 @@ const PAYMENT_METHODS = [
 ];
 
 export function EditTransactionModal({ transaction, onClose, onSaved }) {
-  const [orderStatus, setOrderStatus] = useState("");
-  const [paymentStatus, setPaymentStatus] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("");
+  const { values, hasChanges, setField, reset } = useFormChanges({
+    orderStatus: "",
+    paymentStatus: "",
+    paymentMethod: "",
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!transaction) return;
-    setOrderStatus(transaction.order_status ?? "pending");
-    setPaymentStatus(transaction.payment_status ?? "pending");
-    setPaymentMethod(transaction.payment_method ?? "");
+    reset({
+      orderStatus: transaction.order_status ?? "pending",
+      paymentStatus: transaction.payment_status ?? "pending",
+      paymentMethod: transaction.payment_method ?? "",
+    });
     setError("");
-  }, [transaction]);
+  }, [transaction, reset]);
 
   useEffect(() => {
     if (!transaction) return;
@@ -49,20 +54,21 @@ export function EditTransactionModal({ transaction, onClose, onSaved }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!hasChanges) return;
     setError("");
     setLoading(true);
     try {
       await updateTransaction({
         transactionId: transaction.transaction_id,
-        orderStatus,
-        paymentStatus,
-        paymentMethod: paymentMethod || null,
+        orderStatus: values.orderStatus,
+        paymentStatus: values.paymentStatus,
+        paymentMethod: values.paymentMethod || null,
       });
       onSaved({
         ...transaction,
-        order_status: orderStatus,
-        payment_status: paymentStatus,
-        payment_method: paymentMethod || transaction.payment_method,
+        order_status: values.orderStatus,
+        payment_status: values.paymentStatus,
+        payment_method: values.paymentMethod || transaction.payment_method,
       });
       onClose();
     } catch (err) {
@@ -103,8 +109,8 @@ export function EditTransactionModal({ transaction, onClose, onSaved }) {
             <select
               id="tx-order-status"
               class="text-input"
-              value={orderStatus}
-              onChange={(e) => setOrderStatus(e.currentTarget.value)}
+              value={values.orderStatus}
+              onChange={(e) => setField("orderStatus", e.currentTarget.value)}
             >
               {ORDER_STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -121,8 +127,8 @@ export function EditTransactionModal({ transaction, onClose, onSaved }) {
             <select
               id="tx-payment-status"
               class="text-input"
-              value={paymentStatus}
-              onChange={(e) => setPaymentStatus(e.currentTarget.value)}
+              value={values.paymentStatus}
+              onChange={(e) => setField("paymentStatus", e.currentTarget.value)}
             >
               {PAYMENT_STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -139,8 +145,8 @@ export function EditTransactionModal({ transaction, onClose, onSaved }) {
             <select
               id="tx-payment-method"
               class="text-input"
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.currentTarget.value)}
+              value={values.paymentMethod}
+              onChange={(e) => setField("paymentMethod", e.currentTarget.value)}
             >
               {PAYMENT_METHODS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -153,7 +159,11 @@ export function EditTransactionModal({ transaction, onClose, onSaved }) {
           {error && <div class="text-re text-sm">{error}</div>}
 
           <div class="flex flex-row gap-2 pt-1">
-            <Button variant="primary" type="submit" disabled={loading}>
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={loading || !hasChanges}
+            >
               <Save />
               {loading ? "Saving..." : "Save"}
             </Button>

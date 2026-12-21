@@ -14,6 +14,60 @@ All functions run with `SET search_path = ''` and require an authenticated user
 
 ---
 
+## Table of Contents
+
+- [Setup Order](#setup-order)
+- **Store Listing** ([store_listing_functions.sql](./store_listing_functions.sql))
+  - [`add_food_item`](#add_food_item)
+  - [`get_food_items`](#get_food_items)
+  - [`update_food_item`](#update_food_item)
+  - [`remove_food_item`](#remove_food_item)
+- **Shopping Cart** ([shopping_cart_functions.sql](./shopping_cart_functions.sql))
+  - [`add_to_cart`](#add_to_cart)
+  - [`get_cart`](#get_cart)
+  - [`update_cart_quantity`](#update_cart_quantity)
+  - [`remove_from_cart`](#remove_from_cart)
+  - [`calculate_cart_subtotal`](#calculate_cart_subtotal)
+- **Checkout** ([checkout_functions.sql](./checkout_functions.sql))
+  - [`checkout_pickup`](#checkout_pickup)
+  - [`checkout_delivery`](#checkout_delivery)
+  - [`get_transaction_history`](#get_transaction_history)
+  - [`get_transaction_details`](#get_transaction_details)
+- **Order Management** ([order_management_functions.sql](./order_management_functions.sql))
+  - [`get_vendor_orders`](#get_vendor_orders)
+  - [`get_vendor_order_details`](#get_vendor_order_details)
+  - [`claim_delivery`](#claim_delivery)
+  - [`update_order_status`](#update_order_status)
+- **Payment Management** ([payment_management.sql](./payment_management.sql))
+  - [`record_payment`](#record_payment)
+  - [`get_payment_details`](#get_payment_details)
+  - [`confirm_cash_payment`](#confirm_cash_payment)
+  - [`update_online_payment_status`](#update_online_payment_status)
+  - [`get_payment_history`](#get_payment_history)
+- **Preorder Scheduling** ([preorder_scheduling.sql](./preorder_scheduling.sql))
+  - [`get_available_timeslots`](#get_available_timeslots)
+  - [`create_vendor_timeslot`](#create_vendor_timeslot)
+  - [`update_vendor_timeslot`](#update_vendor_timeslot)
+  - [`deactivate_vendor_timeslot`](#deactivate_vendor_timeslot)
+- **Rider Management** ([rider_management.sql](./rider_management.sql))
+  - [`get_rider_profile`](#get_rider_profile)
+  - [`update_rider_availability`](#update_rider_availability)
+  - [`get_rider_delivery_history`](#get_rider_delivery_history)
+  - [`admin_update_rider_status`](#admin_update_rider_status)
+- **Admin** ([admin_procedures.sql](./admin_procedures.sql))
+  - [`admin_get_transactions`](#admin_get_transactions)
+  - [`admin_get_transaction_stats`](#admin_get_transaction_stats)
+  - [`admin_update_transaction`](#admin_update_transaction)
+  - [`admin_get_users`](#admin_get_users)
+  - [`admin_update_user`](#admin_update_user)
+  - [`admin_get_restaurants`](#admin_get_restaurants)
+  - [`admin_get_restaurant_items`](#admin_get_restaurant_items)
+  - [`admin_delete_restaurant`](#admin_delete_restaurant)
+  - [`admin_delete_food_item`](#admin_delete_food_item)
+- [Not Yet Implemented](#not-yet-implemented)
+
+---
+
 ## Setup Order
 
 1. Run [schema.sql](../schema.sql) and [rls.sql](../rls.sql) in the Supabase SQL
@@ -26,6 +80,7 @@ All functions run with `SET search_path = ''` and require an authenticated user
    - [payment_management.sql](./payment_management.sql)
    - [preorder_scheduling.sql](./preorder_scheduling.sql)
    - [rider_management.sql](./rider_management.sql)
+   - [admin_procedures.sql](./admin_procedures.sql)
 
 ---
 
@@ -571,6 +626,154 @@ Updates a rider's status to `'available'`, `'offline'`, or `'suspended'`
 const { data, error } = await supabase.rpc("admin_update_rider_status", {
   p_rider_id: riderId,
   p_status: "suspended",
+});
+```
+
+---
+
+## Admin ([admin_procedures.sql](./admin_procedures.sql))
+
+All functions run as `SECURITY DEFINER` and require `public.is_admin()`.
+
+### `admin_get_transactions`
+
+Lists all transactions with optional SQL time-range filtering, newest first.
+
+- **Role:** `administrator`
+- **Params:** `p_start_time TIMESTAMPTZ = NULL`, `p_end_time TIMESTAMPTZ = NULL`
+- **Returns:** table
+  `(transaction_id, user_id, customer_username, vendor_id, vendor_name, rider_id, order_type, scheduling_type, delivery_address, transaction_datetime, subtotal, discount_amount, total_amount, payment_method, payment_status, order_status)`
+
+```js
+const { data, error } = await supabase.rpc("admin_get_transactions", {
+  p_start_time: "2026-12-01T00:00:00+08:00",
+  p_end_time: "2026-12-31T23:59:59+08:00",
+});
+```
+
+### `admin_get_transaction_stats`
+
+Aggregates order counts and non-cancelled revenue into `Asia/Kuching` time
+buckets for charts.
+
+- **Role:** `administrator`
+- **Params:** `p_start_time TIMESTAMPTZ = NULL`,
+  `p_end_time TIMESTAMPTZ = NULL`,
+  `p_granularity TEXT = 'day'` (`'hour' | 'day' | 'week' | 'month'`)
+- **Returns:** table `(period_start, total_orders, total_revenue)`
+
+```js
+const { data, error } = await supabase.rpc("admin_get_transaction_stats", {
+  p_start_time: "2026-12-01T00:00:00+08:00",
+  p_granularity: "day",
+});
+```
+
+### `admin_update_transaction`
+
+Updates any provided status/payment fields on a transaction (omitted params
+preserve existing values via `COALESCE`).
+
+- **Role:** `administrator`
+- **Params:** `p_transaction_id UUID`, `p_order_status order_status = NULL`,
+  `p_payment_status payment_status = NULL`,
+  `p_payment_method payment_method = NULL`
+- **Returns:** `BOOLEAN` (`true`)
+
+```js
+const { data, error } = await supabase.rpc("admin_update_transaction", {
+  p_transaction_id: transactionId,
+  p_order_status: "completed",
+  p_payment_status: "paid",
+});
+```
+
+### `admin_get_users`
+
+Lists all users from `profiles` joined with `auth.users`, newest first.
+
+- **Role:** `administrator`
+- **Params:** none
+- **Returns:** table `(user_id, email, username, role, address, created_at)`
+
+```js
+const { data, error } = await supabase.rpc("admin_get_users");
+```
+
+### `admin_update_user`
+
+Updates a user's profile fields (blocks an admin from removing their own
+`administrator` role).
+
+- **Role:** `administrator`
+- **Params:** `p_user_id UUID`, `p_username TEXT = NULL`,
+  `p_role user_role = NULL`, `p_address TEXT = NULL`
+- **Returns:** `BOOLEAN` (`true`)
+
+```js
+const { data, error } = await supabase.rpc("admin_update_user", {
+  p_user_id: userId,
+  p_role: "rider",
+});
+```
+
+### `admin_get_restaurants`
+
+Lists all restaurants with owner username, menu item count, total orders, and
+non-cancelled revenue (for tables and charts).
+
+- **Role:** `administrator`
+- **Params:** none
+- **Returns:** table
+  `(vendor_id, user_id, owner_username, name, address, category, images, item_count, total_orders, total_revenue)`
+
+```js
+const { data, error } = await supabase.rpc("admin_get_restaurants");
+```
+
+### `admin_get_restaurant_items`
+
+Lists all food items (including unavailable), optionally filtered to one
+restaurant.
+
+- **Role:** `administrator`
+- **Params:** `p_vendor_id UUID = NULL`
+- **Returns:** table
+  `(item_id, vendor_id, vendor_name, name, category, description, price, is_available, image)`
+
+```js
+const { data, error } = await supabase.rpc("admin_get_restaurant_items", {
+  p_vendor_id: vendorId,
+});
+```
+
+### `admin_delete_restaurant`
+
+Deletes a restaurant (cascades `food_items`, `vendor_timeslots`, and `carts`;
+preserves `transactions` via `ON DELETE SET NULL`).
+
+- **Role:** `administrator`
+- **Params:** `p_vendor_id UUID`
+- **Returns:** `BOOLEAN` (`true`)
+
+```js
+const { data, error } = await supabase.rpc("admin_delete_restaurant", {
+  p_vendor_id: vendorId,
+});
+```
+
+### `admin_delete_food_item`
+
+Deletes a food item (cascades `cart_items`; preserves `transaction_items` via
+`ON DELETE SET NULL`).
+
+- **Role:** `administrator`
+- **Params:** `p_item_id UUID`
+- **Returns:** `BOOLEAN` (`true`)
+
+```js
+const { data, error } = await supabase.rpc("admin_delete_food_item", {
+  p_item_id: itemId,
 });
 ```
 

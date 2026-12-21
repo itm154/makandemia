@@ -3,23 +3,27 @@ import { Save, X } from "lucide-preact";
 import { Button } from "../../components/Buttons";
 import { TextField } from "../../components/TextField";
 import { updateUser } from "../../lib/dashboard";
+import { useFormChanges } from "../../hooks/useFormChanges";
 
 const ROLES = ["customer", "vendor", "rider", "administrator"];
 
 export function EditUserModal({ user, onClose, onSaved }) {
-  const [username, setUsername] = useState("");
-  const [role, setRole] = useState("customer");
-  const [address, setAddress] = useState("");
+  const { values, hasChanges, setField, reset } = useFormChanges(
+    { username: "", role: "customer", address: "" },
+    { trim: ["username"] },
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!user) return;
-    setUsername(user.username ?? "");
-    setRole(user.role ?? "customer");
-    setAddress(user.address ?? "");
+    reset({
+      username: user.username ?? "",
+      role: user.role ?? "customer",
+      address: user.address ?? "",
+    });
     setError("");
-  }, [user]);
+  }, [user, reset]);
 
   useEffect(() => {
     if (!user) return;
@@ -34,21 +38,22 @@ export function EditUserModal({ user, onClose, onSaved }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!hasChanges) return;
     setError("");
     setLoading(true);
     try {
-      const trimmedUsername = username.trim();
+      const trimmedUsername = values.username.trim();
       await updateUser({
         userId: user.user_id,
         username: trimmedUsername || null,
-        user_role: role,
-        address,
+        user_role: values.role,
+        address: values.address,
       });
       onSaved({
         ...user,
         username: trimmedUsername || user.username,
-        role,
-        address,
+        role: values.role,
+        address: values.address,
       });
       onClose();
     } catch (err) {
@@ -83,8 +88,8 @@ export function EditUserModal({ user, onClose, onSaved }) {
             id="edit-user-username"
             label="Username"
             type="text"
-            value={username}
-            onInput={(e) => setUsername(e.currentTarget.value)}
+            value={values.username}
+            onInput={(e) => setField("username", e.currentTarget.value)}
           />
 
           <div class="flex flex-col gap-0.5">
@@ -94,8 +99,8 @@ export function EditUserModal({ user, onClose, onSaved }) {
             <select
               id="edit-user-role"
               class="text-input"
-              value={role}
-              onChange={(e) => setRole(e.currentTarget.value)}
+              value={values.role}
+              onChange={(e) => setField("role", e.currentTarget.value)}
             >
               {ROLES.map((r) => (
                 <option key={r} value={r}>
@@ -109,14 +114,18 @@ export function EditUserModal({ user, onClose, onSaved }) {
             id="edit-user-address"
             label="Address"
             type="text"
-            value={address}
-            onInput={(e) => setAddress(e.currentTarget.value)}
+            value={values.address}
+            onInput={(e) => setField("address", e.currentTarget.value)}
           />
 
           {error && <div class="text-re text-sm">{error}</div>}
 
           <div class="flex flex-row gap-2 pt-1">
-            <Button variant="primary" type="submit" disabled={loading}>
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={loading || !hasChanges}
+            >
               <Save />
               {loading ? "Saving..." : "Save"}
             </Button>

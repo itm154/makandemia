@@ -7,6 +7,7 @@ import {
   uploadVendorImage,
 } from "../lib/vendors";
 import { useAuth } from "../context/AuthContext";
+import { useFormChanges } from "../hooks/useFormChanges";
 
 import { TextField } from "./TextField";
 import { TextArea } from "./TextArea";
@@ -14,13 +15,13 @@ import { Button } from "./Buttons";
 
 import { Pencil, Trash } from "lucide-preact";
 
+const EMPTY_VENDOR = { name: "", category: "", address: "", file: null };
+
 export function VendorForm() {
   const { user } = useAuth();
   const [vendor, setVendor] = useState(null);
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
-  const [address, setAddress] = useState("");
-  const [file, setFile] = useState(null);
+  const { values, changed, changes, hasChanges, setField, reset } =
+    useFormChanges(EMPTY_VENDOR, { trim: ["name", "category", "address"] });
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
 
@@ -33,9 +34,12 @@ export function VendorForm() {
         const vendorInfo = await fetchVendorByUserId(user.id);
         if (cancelled) return;
         setVendor(vendorInfo);
-        setName(vendorInfo?.name ?? "");
-        setAddress(vendorInfo?.address ?? "");
-        setCategory(vendorInfo?.category ?? "");
+        reset({
+          name: vendorInfo?.name ?? "",
+          category: vendorInfo?.category ?? "",
+          address: vendorInfo?.address ?? "",
+          file: null,
+        });
       } catch (err) {
         if (!cancelled) setStatus(`Error: ${err.message}`);
       }
@@ -45,14 +49,7 @@ export function VendorForm() {
     return () => {
       cancelled = true;
     };
-  }, [user?.id]);
-
-  const nameChanged = name.trim() !== (vendor?.name ?? "");
-  const categoryChanged = category.trim() !== (vendor?.category ?? "");
-  const addressChanged = address.trim() !== (vendor?.address ?? "");
-  const imageChanged = !!file;
-  const hasChanges =
-    nameChanged || categoryChanged || addressChanged || imageChanged;
+  }, [user?.id, reset]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -67,37 +64,44 @@ export function VendorForm() {
     setStatus(vendor ? "Updating..." : "Saving...");
 
     try {
-      const imageUrl = file ? await uploadVendorImage(user.id, file) : null;
+      const imageUrl = values.file
+        ? await uploadVendorImage(user.id, values.file)
+        : null;
 
       if (vendor) {
         const updates = {};
-        if (nameChanged) updates.name = name.trim();
-        if (categoryChanged) updates.category = category.trim() || null;
-        if (addressChanged) updates.address = address.trim() || null;
+        if (changed.name) updates.name = changes.name;
+        if (changed.category) updates.category = changes.category || null;
+        if (changed.address) updates.address = changes.address || null;
         if (imageUrl) updates.images = imageUrl;
 
         const data = await updateVendor(vendor.id, updates);
         setVendor(data);
-        setName(data.name ?? "");
-        setCategory(data.category ?? "");
-        setAddress(data.address ?? "");
+        reset({
+          name: data.name ?? "",
+          category: data.category ?? "",
+          address: data.address ?? "",
+          file: null,
+        });
         setStatus("Restaurant updated.");
       } else {
         const data = await createVendor({
           userId: user.id,
-          name,
-          category,
-          address,
+          name: values.name,
+          category: values.category,
+          address: values.address,
           imageUrl,
         });
         setVendor(data);
-        setName(data.name ?? "");
-        setCategory(data.category ?? "");
-        setAddress(data.address ?? "");
+        reset({
+          name: data.name ?? "",
+          category: data.category ?? "",
+          address: data.address ?? "",
+          file: null,
+        });
         setStatus("Restaurant created.");
       }
 
-      setFile(null);
       form.reset();
     } catch (err) {
       setStatus(`Error: ${err.message}`);
@@ -114,10 +118,7 @@ export function VendorForm() {
     try {
       await deleteVendor(vendor.id);
       setVendor(null);
-      setName("");
-      setCategory("");
-      setAddress("");
-      setFile(null);
+      reset(EMPTY_VENDOR);
       setStatus("Restaurant deleted.");
     } catch (err) {
       setStatus(`Error: ${err.message}`);
@@ -133,27 +134,27 @@ export function VendorForm() {
         required
         id="restaurantName"
         label="Name:"
-        value={name}
-        onInput={(e) => setName(e.currentTarget.value)}
+        value={values.name}
+        onInput={(e) => setField("name", e.currentTarget.value)}
       />
       <TextField
         id="restaurantCategory"
         label="Category:"
-        value={category}
-        onInput={(e) => setCategory(e.currentTarget.value)}
+        value={values.category}
+        onInput={(e) => setField("category", e.currentTarget.value)}
       />
       <TextArea
         id="restaurantAddress"
         label="Address:"
-        value={address}
-        onInput={(e) => setAddress(e.currentTarget.value)}
+        value={values.address}
+        onInput={(e) => setField("address", e.currentTarget.value)}
       />
       <TextField
         id="restaurantImage"
         type="file"
         label="Image:"
         accept="image/*"
-        onChange={(e) => setFile(e.currentTarget.files?.[0] ?? null)}
+        onChange={(e) => setField("file", e.currentTarget.files?.[0] ?? null)}
       />
       <Button type="submit" disabled={saving || (vendor && !hasChanges)}>
         <Pencil />
