@@ -321,7 +321,7 @@
   .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--theme-ui);
-    border-radius: 0.75rem;
+    border-radius: 1rem;
   }
 
   .data-table {
