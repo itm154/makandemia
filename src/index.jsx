@@ -9,6 +9,7 @@ import { Profile } from "./pages/Profile/index.jsx";
 import { Cart } from "./pages/Cart/index.jsx";
 import { Restaurant } from "./pages/Restaurant/index.jsx";
 import { Orders } from "./pages/Orders/index.jsx";
+import { Dashboard } from "./pages/Dashboard/index.jsx";
 
 import { Navbar } from "./components/Navbar.jsx";
 import { NotFound } from "./pages/_404.jsx";
@@ -31,6 +32,7 @@ export function App() {
                 <Route path="/cart" component={Cart} />
                 <Route path="/restaurant/:id" component={Restaurant} />
                 <Route path="/orders" component={Orders} />
+                <Route path="/dashboard" component={Dashboard} />
                 <Route default component={NotFound} />
               </Router>
             </main>

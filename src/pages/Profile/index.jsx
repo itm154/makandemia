@@ -18,7 +18,6 @@ const ROLE_OPTIONS = [
   { value: "customer", label: "Customer" },
   { value: "vendor", label: "Vendor" },
   { value: "rider", label: "Rider" },
-  { value: "administrator", label: "Administrator" },
 ];
 
 export function Profile() {
@@ -148,10 +147,11 @@ export function Profile() {
       <form onSubmit={handleUpdateProfile} class="flex flex-col gap-4">
         <h1 class="text-4xl">My profile</h1>
         <RadioGroup
-          label="I am a:"
+          label="Role"
           name="role"
           options={ROLE_OPTIONS}
           value={role}
+          columns={1}
           onChange={(e) => setRole(e.currentTarget.value)}
         />
         <TextField

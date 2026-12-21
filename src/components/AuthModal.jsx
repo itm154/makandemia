@@ -14,7 +14,6 @@ const ROLES = [
   { label: "Customer", value: "customer" },
   { label: "Vendor", value: "vendor" },
   { label: "Rider", value: "rider" },
-  { label: "Administrator", value: "administrator" },
 ];
 
 export function AuthModal({ isOpen, onClose }) {
