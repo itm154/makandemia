@@ -317,6 +317,54 @@
   .toast-info {
     --toast-accent: var(--theme-bl);
   }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--theme-ui);
+    border-radius: 1rem;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+  }
+
+  .data-table thead {
+    background-color: var(--theme-bg-2);
+    border-bottom: 1px solid var(--theme-ui);
+    color: var(--theme-tx-2);
+    font-size: 0.75rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.75rem;
+  }
+
+  .data-table th {
+    font-weight: 500;
+  }
+
+  .data-table tbody tr + tr {
+    border-top: 1px solid var(--theme-ui);
+  }
+
+  .data-table tbody tr:hover {
+    background-color: var(--theme-bg-2);
+  }
+
+  .data-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .data-table .empty {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--theme-tx-2);
+  }
 }
 
 @page {

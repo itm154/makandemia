@@ -19,6 +19,9 @@ importers:
       "@tailwindcss/vite":
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))
+      chart.js:
+        specifier: ^4.6.3
+        version: 4.6.3
       lucide-preact:
         specifier: ^1.87.0
         version: 1.87.0(preact@11.2.0)
@@ -979,6 +982,12 @@ packages:
         integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==,
       }
 
+  "@kurkle/color@0.6.6":
+    resolution:
+      {
+        integrity: sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==,
+      }
+
   "@mdn/browser-compat-data@5.7.6":
     resolution:
       {
@@ -1718,6 +1727,13 @@ packages:
         integrity: sha512-dLitG79d+GV1Nb/VYcCDFivJeK1hiukt9QjRNVOsUtTy1rR1YJsmpGGTZ3qJos+uw7WmWF4wUwBd9jxjocFC2w==,
       }
     engines: { node: ^12.17.0 || ^14.13 || >=16.0.0 }
+
+  chart.js@4.6.3:
+    resolution:
+      {
+        integrity: sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==,
+      }
+    engines: { pnpm: ">=12" }
 
   cloudflare@5.2.0:
     resolution:
@@ -4302,6 +4318,8 @@ snapshots:
 
   "@keyv/serialize@1.1.1": {}
 
+  "@kurkle/color@0.6.6": {}
+
   "@mdn/browser-compat-data@5.7.6": {}
 
   "@mdn/browser-compat-data@6.1.5": {}
@@ -4714,6 +4732,10 @@ snapshots:
   caniuse-lite@1.0.30001829: {}
 
   chalk@5.3.0: {}
+
+  chart.js@4.6.3:
+    dependencies:
+      "@kurkle/color": 0.6.6
 
   cloudflare@5.2.0:
     dependencies:
