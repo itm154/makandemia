@@ -1,10 +1,11 @@
 //imports cruical libraries and components requried for Cart page
 import { useState, useRef } from "preact/hooks";
-import { Plus, Minus, Trash2, ShoppingCart } from "lucide-preact";
+import { ShoppingCart } from "lucide-preact";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { supabase } from "../../lib/supabase";
 import { Button } from "../../components/Buttons";
+import { FoodCard } from "../../components/FoodCard";
 import { RadioGroup } from "../../components/RadioGroup";
 import { TextArea } from "../../components/TextArea";
 
@@ -206,68 +207,19 @@ function VendorCart({ items, busy, increment, decrement, remove, checkout }) {
       <h2 class="text-2xl">{items[0].vendor_name}</h2>
 
       {items.map((item) => (
-        <div
+        <FoodCard
           key={item.cart_item_id}
-          class="border-ui-3 flex items-center gap-3 border-b pb-4"
-        >
-          {item.image && (
-            <img
-              src={item.image}
-              alt=""
-              class="h-20 w-20 shrink-0 rounded-xl object-cover"
-            />
-          )}
-
-          <div class="min-w-0 flex-1">
-            <h3 class="text-lg break-words">{item.food_name}</h3>
-
-            <p class="text-tx-2 text-sm tabular-nums">
-              {money(item.price)} each
-            </p>
-
-            {item.is_available === false && (
-              <p class="text-re text-sm">Unavailable</p>
-            )}
-
-            <div class="mt-2 flex flex-wrap items-center gap-2">
-              <Button
-                variant="secondary"
-                class="h-8 w-8 p-0"
-                disabled={busy}
-                aria-label={`Remove one ${item.food_name}`}
-                onClick={() => decrement(item.item_id)}
-              >
-                <Minus size={16} />
-              </Button>
-
-              <span class="text-sm tabular-nums">{item.quantity}</span>
-
-              <Button
-                variant="secondary"
-                class="h-8 w-8 p-0"
-                disabled={busy || item.is_available === false}
-                aria-label={`Add one ${item.food_name}`}
-                onClick={() => increment(item.item_id)}
-              >
-                <Plus size={16} />
-              </Button>
-
-              <span class="ml-auto font-medium tabular-nums">
-                {money(item.subtotal)}
-              </span>
-            </div>
-          </div>
-
-          <Button
-            variant="secondary"
-            class="text-re h-8 w-8 p-0"
-            disabled={busy}
-            aria-label={`Remove ${item.food_name} from cart`}
-            onClick={() => remove(item.cart_item_id)}
-          >
-            <Trash2 size={16} />
-          </Button>
-        </div>
+          name={item.food_name}
+          image={item.image}
+          price={item.price}
+          subtotal={item.subtotal}
+          available={item.is_available !== false}
+          quantity={item.quantity}
+          busy={busy}
+          onIncrement={() => increment(item.item_id)}
+          onDecrement={() => decrement(item.item_id)}
+          onRemove={() => remove(item.cart_item_id)}
+        />
       ))}
 
       <fieldset disabled={busy} class="flex flex-col gap-3">
