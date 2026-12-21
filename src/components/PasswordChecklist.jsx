@@ -1,5 +1,5 @@
 import { Check, X } from "lucide-preact";
-import { PASSWORD_RULES } from "../lib/checkPassword";
+import { PASSWORD_RULES } from "../lib/checkFields";
 
 export function PasswordChecklist({ password = "" }) {
   const hasInput = password.length > 0;

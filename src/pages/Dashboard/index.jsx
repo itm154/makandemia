@@ -11,6 +11,8 @@ import { EditTransactionModal } from "./EditTransactionModal";
 import { EditUserModal } from "./EditUserModal";
 import { TransactionsChart } from "./TransactionsChart";
 import { UserChart } from "./UserChart";
+import { useAuth } from "../../context/AuthContext";
+import { NotFound } from "../_404";
 
 const dateFormatter = new Intl.DateTimeFormat("en-MY", {
   dateStyle: "medium",
@@ -33,6 +35,8 @@ export function Dashboard() {
   const startTime = dateFrom ? `${dateFrom}T00:00:00+08:00` : null;
   const endTime = dateTo ? `${dateTo}T23:59:59.999+08:00` : null;
   const invalidRange = Boolean(dateFrom && dateTo && dateFrom > dateTo);
+
+  const { user, role } = useAuth();
 
   useEffect(() => {
     if (invalidRange) {
@@ -85,6 +89,8 @@ export function Dashboard() {
     };
   }, []);
 
+  if (!user) return <NotFound />;
+  if (role !== "administrator") return <NotFound />;
   return (
     <div class="m-auto flex max-w-7xl flex-col gap-4">
       <h1 class="text-4xl">Dashboard</h1>

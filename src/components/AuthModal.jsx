@@ -6,7 +6,7 @@ import { PasswordChecklist } from "./PasswordChecklist";
 import { RadioGroup } from "./RadioGroup";
 import { TextField } from "./TextField";
 
-import { isPasswordValid } from "../lib/checkPassword";
+import { isPasswordValid } from "../lib/checkFields";
 
 import { LogIn, X } from "lucide-preact";
 

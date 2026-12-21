@@ -2,8 +2,9 @@ export const PASSWORD_RULES = [
   {
     id: "no-spaces",
     label: "No spaces",
-    message: "Password must not contain spaces",
-    test: (password) => password.length > 0 && !/\s/.test(password),
+    message: "Password must be 6 to 8 characters with no spaces",
+    test: (password) =>
+      password.length >= 6 && password.length <= 8 && !/\s/.test(password),
   },
   {
     id: "uppercase",
@@ -32,4 +33,9 @@ export function isPasswordValid(password = "") {
 export function checkPassword(password = "") {
   const failed = PASSWORD_RULES.find((rule) => !rule.test(password));
   return failed ? failed.message : null;
+}
+
+export function isUsernameValid(username = "") {
+  const regex = /^[A-Za-z]+$/;
+  return regex.test(username);
 }

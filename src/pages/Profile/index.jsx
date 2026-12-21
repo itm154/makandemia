@@ -13,7 +13,7 @@ import { useFormChanges } from "../../hooks/useFormChanges";
 import { UserRoundPen, LogOut } from "lucide-preact";
 
 import { NotFound } from "../_404";
-import { isPasswordValid } from "../../lib/checkPassword";
+import { isPasswordValid, isUsernameValid } from "../../lib/checkFields";
 
 const ROLE_OPTIONS = [
   { value: "customer", label: "Customer" },
@@ -69,10 +69,12 @@ export function Profile() {
   const passwordMismatch =
     changed.password && values.password !== confirmPassword;
   const passwordInvalid = changed.password && !isPasswordValid(values.password);
+  const usernameInvalid = changed.username && !isUsernameValid(values.username);
 
   const handleUpdateProfile = async (event) => {
     event.preventDefault();
-    if (passwordMismatch || passwordInvalid || !hasChanges) return;
+    if (passwordMismatch || passwordInvalid || usernameInvalid || !hasChanges)
+      return;
 
     const authUpdates = {};
     if (changed.email) authUpdates.email = changes.email;
@@ -139,6 +141,7 @@ export function Profile() {
           label="Username:"
           value={values.username}
           onInput={(e) => setField("username", e.currentTarget.value)}
+          error={usernameInvalid ? "Username must contain only letters" : ""}
         />
         <TextField
           id="email"
@@ -176,7 +179,11 @@ export function Profile() {
           variant="primary"
           type="submit"
           disabled={
-            updateLoading || !hasChanges || passwordMismatch || passwordInvalid
+            updateLoading ||
+            !hasChanges ||
+            passwordMismatch ||
+            passwordInvalid ||
+            usernameInvalid
           }
         >
           <UserRoundPen />
