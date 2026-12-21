@@ -493,7 +493,11 @@ SELECT
         public.transactions t
       WHERE
         t.id = receipts.transaction_id
-        AND t.user_id = auth.uid ()
+        AND (
+          t.user_id = auth.uid ()
+          OR public.owns_vendor (t.vendor_id)
+          OR public.is_admin ()
+        )
     )
   );
 

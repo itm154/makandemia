@@ -15,7 +15,7 @@ import {
 
 import { Button } from "./Buttons";
 import { useAuth } from "../context/AuthContext";
-import { Monitor } from "lucide-preact";
+import { CookingPot } from "lucide-preact";
 
 export function Navbar() {
   const { url } = useLocation();
@@ -65,6 +65,15 @@ export function Navbar() {
             >
               <MonitorActivity class="navbar-btn-icon" />
               <span class="hidden sm:inline">Dashboard</span>
+            </a>
+          )}
+          {user && role === "vendor" && (
+            <a
+              href="/manage"
+              className={url === "/manage" ? "navbar-btn active" : "navbar-btn"}
+            >
+              <CookingPot class="navbar-btn-icon" />
+              <span class="hidden sm:inline">My Restaurant</span>
             </a>
           )}
         </div>
