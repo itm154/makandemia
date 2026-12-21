@@ -92,7 +92,7 @@ function ReceiptList({ userId }) {
         <details key={receipt.id} class="card p-4">
           <summary class="cursor-pointer">
             <span class="font-serif font-semibold">
-              {receipt.vendors?.name}
+              {receipt.vendors?.name || "Deleted restaurant"}
             </span>
 
             <span class="font-medium tabular-nums">
@@ -125,7 +125,7 @@ function ReceiptList({ userId }) {
           {receipt.transaction_items.map((item) => (
             <div key={item.id} class="flex justify-between gap-2">
               <span>
-                {item.quantity} × {item.food_items?.name}
+                {item.quantity} × {item.food_items?.name || "Deleted item"}
               </span>
 
               <span class="tabular-nums">

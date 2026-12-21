@@ -364,7 +364,7 @@ END IF;
 RETURN QUERY
 SELECT
     t.id,
-    v.name,
+    COALESCE(v.name, 'Deleted restaurant'),
     t.order_type,
     t.transaction_datetime,
     t.subtotal,
@@ -373,7 +373,7 @@ SELECT
     t.order_status
 FROM
     public.transactions t
-    JOIN public.vendors v ON t.vendor_id = v.id
+    LEFT JOIN public.vendors v ON t.vendor_id = v.id
 WHERE
     t.user_id = auth.uid()
 ORDER BY
@@ -412,13 +412,13 @@ END IF;
 RETURN QUERY
 SELECT
     ti.item_id,
-    f.name,
+    COALESCE(f.name, 'Deleted item'),
     ti.quantity,
     ti.unit_price,
     ti.quantity * ti.unit_price
 FROM
     public.transaction_items ti
-    JOIN public.food_items f ON ti.item_id = f.id
+    LEFT JOIN public.food_items f ON ti.item_id = f.id
 WHERE
     ti.transaction_id = p_transaction_id;
 

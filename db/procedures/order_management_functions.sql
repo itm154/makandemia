@@ -82,13 +82,13 @@ END IF;
 RETURN QUERY
 SELECT
     ti.item_id,
-    f.name,
+    COALESCE(f.name, 'Deleted item'),
     ti.quantity,
     ti.unit_price,
     ti.quantity * ti.unit_price
 FROM
     public.transaction_items ti
-    JOIN public.food_items f ON ti.item_id = f.id
+    LEFT JOIN public.food_items f ON ti.item_id = f.id
 WHERE
     ti.transaction_id = p_transaction_id;
 
@@ -185,14 +185,16 @@ SELECT
     t.order_type,
     t.payment_status,
     t.rider_id,
-    (
+    COALESCE(
         v.user_id = auth.uid()
-        AND vp.role = 'vendor'
+        AND vp.role = 'vendor',
+        FALSE
     ),
-    (
+    COALESCE(
         r.user_id = auth.uid()
         AND rp.role = 'rider'
-        AND r.status <> 'suspended'
+        AND r.status <> 'suspended',
+        FALSE
     ) INTO v_status,
     v_order_type,
     v_payment,
@@ -201,8 +203,8 @@ SELECT
     v_is_rider
 FROM
     public.transactions t
-    JOIN public.vendors v ON t.vendor_id = v.id
-    JOIN public.profiles vp ON vp.id = v.user_id
+    LEFT JOIN public.vendors v ON t.vendor_id = v.id
+    LEFT JOIN public.profiles vp ON vp.id = v.user_id
     LEFT JOIN public.riders r ON t.rider_id = r.id
     LEFT JOIN public.profiles rp ON rp.id = r.user_id
 WHERE

@@ -19,7 +19,7 @@ CREATE TYPE public.order_status AS ENUM(
 );
 
 CREATE TABLE IF NOT EXISTS public.profiles (
-  id UUID PRIMARY KEY REFERENCES auth.users (id) ON UPDATE CASCADE ON DELETE CASCADE,
+  id UUID PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
   username TEXT NOT NULL UNIQUE,
   role public.user_role NOT NULL DEFAULT 'customer',
   address TEXT
@@ -82,7 +82,7 @@ CREATE UNIQUE INDEX cart_items_cart_item_idx ON public.cart_items (cart_id, item
 CREATE TABLE IF NOT EXISTS public.transactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES public.profiles (id) ON UPDATE CASCADE ON DELETE RESTRICT,
-  vendor_id UUID NOT NULL REFERENCES public.vendors (id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  vendor_id UUID REFERENCES public.vendors (id) ON UPDATE CASCADE ON DELETE SET NULL,
   rider_id UUID REFERENCES public.riders (id) ON UPDATE CASCADE ON DELETE SET NULL,
   timeslot_id UUID REFERENCES public.vendor_timeslots (id) ON UPDATE CASCADE ON DELETE SET NULL,
   order_type public.order_type NOT NULL,
@@ -99,7 +99,14 @@ CREATE TABLE IF NOT EXISTS public.transactions (
 CREATE TABLE IF NOT EXISTS public.transaction_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   transaction_id UUID NOT NULL REFERENCES public.transactions (id) ON UPDATE CASCADE ON DELETE CASCADE,
-  item_id UUID NOT NULL REFERENCES public.food_items (id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  item_id UUID REFERENCES public.food_items (id) ON UPDATE CASCADE ON DELETE SET NULL,
   quantity INT NOT NULL,
   unit_price DECIMAL(10, 2) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS public.receipts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  transaction_id UUID NOT NULL UNIQUE REFERENCES public.transactions (id) ON DELETE RESTRICT,
+  receipt_number BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
+  issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
