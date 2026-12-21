@@ -98,6 +98,21 @@ BEGIN
 END;
 $$;
 
+-- Delete a transaction (removes its receipt; cascades transaction_items)
+CREATE OR REPLACE FUNCTION public.admin_delete_transaction (p_transaction_id UUID) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER
+SET
+  search_path = '' AS $$
+BEGIN
+  IF NOT public.is_admin() THEN RAISE EXCEPTION 'Admin access required.'; END IF;
+
+  DELETE FROM public.receipts WHERE transaction_id = p_transaction_id;
+  DELETE FROM public.transactions WHERE id = p_transaction_id;
+
+  IF NOT FOUND THEN RAISE EXCEPTION 'Transaction not found.'; END IF;
+  RETURN TRUE;
+END;
+$$;
+
 -- View all users
 CREATE OR REPLACE FUNCTION public.admin_get_users () RETURNS TABLE (
   user_id UUID,
@@ -142,6 +157,31 @@ BEGIN
     address = COALESCE(p_address, address)
   WHERE id = p_user_id;
 
+  IF NOT FOUND THEN RAISE EXCEPTION 'User not found.'; END IF;
+  RETURN TRUE;
+END;
+$$;
+
+-- Delete a user (blocks if linked to transactions, a restaurant, or a rider profile)
+CREATE OR REPLACE FUNCTION public.admin_delete_user (p_user_id UUID) RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER
+SET
+  search_path = '' AS $$
+BEGIN
+  IF NOT public.is_admin() THEN RAISE EXCEPTION 'Admin access required.'; END IF;
+  IF p_user_id = auth.uid() THEN
+    RAISE EXCEPTION 'Cannot delete your own account.';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.transactions WHERE user_id = p_user_id) THEN
+    RAISE EXCEPTION 'Cannot delete user with existing transactions.';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.vendors WHERE user_id = p_user_id) THEN
+    RAISE EXCEPTION 'Cannot delete user who owns a restaurant.';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.riders WHERE user_id = p_user_id) THEN
+    RAISE EXCEPTION 'Cannot delete user with a rider profile.';
+  END IF;
+
+  DELETE FROM auth.users WHERE id = p_user_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'User not found.'; END IF;
   RETURN TRUE;
 END;
@@ -237,8 +277,10 @@ public.admin_update_transaction (
   public.payment_status,
   public.payment_method
 ),
+public.admin_delete_transaction (UUID),
 public.admin_get_users (),
 public.admin_update_user (UUID, TEXT, public.user_role, TEXT),
+public.admin_delete_user (UUID),
 public.admin_get_restaurants (),
 public.admin_get_restaurant_items (UUID),
 public.admin_delete_restaurant (UUID),
@@ -257,8 +299,10 @@ public.admin_update_transaction (
   public.payment_status,
   public.payment_method
 ),
+public.admin_delete_transaction (UUID),
 public.admin_get_users (),
 public.admin_update_user (UUID, TEXT, public.user_role, TEXT),
+public.admin_delete_user (UUID),
 public.admin_get_restaurants (),
 public.admin_get_restaurant_items (UUID),
 public.admin_delete_restaurant (UUID),

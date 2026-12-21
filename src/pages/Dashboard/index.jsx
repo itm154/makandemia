@@ -1,17 +1,21 @@
 import {
+  deleteTransaction,
+  deleteUser,
   fetchTransactions,
   fetchTransactionStats,
   fetchUsers,
 } from "../../lib/dashboard";
 import { useState, useEffect } from "preact/hooks";
-import { Pencil } from "lucide-preact";
+import { Pencil, Trash } from "lucide-preact";
 import { TextField } from "../../components/TextField";
 import { Button } from "../../components/Buttons";
+import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
 import { EditTransactionModal } from "./EditTransactionModal";
 import { EditUserModal } from "./EditUserModal";
 import { TransactionsChart } from "./TransactionsChart";
 import { UserChart } from "./UserChart";
 import { useAuth } from "../../context/AuthContext";
+import { useToast } from "../../context/ToastContext";
 import { NotFound } from "../_404";
 
 const dateFormatter = new Intl.DateTimeFormat("en-MY", {
@@ -30,6 +34,8 @@ export function Dashboard() {
   const [granularity, setGranularity] = useState("day");
   const [editingTx, setEditingTx] = useState(null);
   const [editingUser, setEditingUser] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [statsRefresh, setStatsRefresh] = useState(0);
 
   const startTime = dateFrom ? `${dateFrom}T00:00:00+08:00` : null;
@@ -37,6 +43,7 @@ export function Dashboard() {
   const invalidRange = Boolean(dateFrom && dateTo && dateFrom > dateTo);
 
   const { user, role } = useAuth();
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (invalidRange) {
@@ -91,6 +98,39 @@ export function Dashboard() {
 
   if (!user) return <NotFound />;
   if (role !== "administrator") return <NotFound />;
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      if (deleteTarget.type === "user") {
+        await deleteUser(deleteTarget.item.user_id);
+        setUsers((prev) =>
+          prev.filter((u) => u.user_id !== deleteTarget.item.user_id),
+        );
+        showToast(`Deleted user "${deleteTarget.item.username}".`);
+      } else {
+        await deleteTransaction(deleteTarget.item.transaction_id);
+        setTransactions((prev) =>
+          prev.filter(
+            (tx) => tx.transaction_id !== deleteTarget.item.transaction_id,
+          ),
+        );
+        setStatsRefresh((n) => n + 1);
+        showToast("Transaction deleted.");
+      }
+      setDeleteTarget(null);
+    } catch (err) {
+      showToast(err.message || "Delete failed.", {
+        variant: "error",
+        duration: 4000,
+      });
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div class="m-auto flex max-w-7xl flex-col gap-4">
       <h1 class="text-4xl">Dashboard</h1>
@@ -129,13 +169,25 @@ export function Dashboard() {
                     <td>{u.address || "—"}</td>
                     <td>{dateFormatter.format(new Date(u.created_at))}</td>
                     <td>
-                      <Button
-                        variant="secondary"
-                        onClick={() => setEditingUser(u)}
-                      >
-                        <Pencil size={14} />
-                        Edit
-                      </Button>
+                      <div class="flex flex-row gap-2">
+                        <Button
+                          variant="secondary"
+                          onClick={() => setEditingUser(u)}
+                        >
+                          <Pencil size={14} />
+                          Edit
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          disabled={u.user_id === user.id}
+                          onClick={() =>
+                            setDeleteTarget({ type: "user", item: u })
+                          }
+                        >
+                          <Trash size={14} />
+                          Delete
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -229,13 +281,24 @@ export function Dashboard() {
                       {dateFormatter.format(new Date(tx.transaction_datetime))}
                     </td>
                     <td>
-                      <Button
-                        variant="secondary"
-                        onClick={() => setEditingTx(tx)}
-                      >
-                        <Pencil size={14} />
-                        Edit
-                      </Button>
+                      <div class="flex flex-row gap-2">
+                        <Button
+                          variant="secondary"
+                          onClick={() => setEditingTx(tx)}
+                        >
+                          <Pencil size={14} />
+                          Edit
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          onClick={() =>
+                            setDeleteTarget({ type: "transaction", item: tx })
+                          }
+                        >
+                          <Trash size={14} />
+                          Delete
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -264,6 +327,22 @@ export function Dashboard() {
           );
           setStatsRefresh((n) => n + 1);
         }}
+      />
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title={
+          deleteTarget?.type === "user" ? "Delete User" : "Delete Transaction"
+        }
+        description={
+          deleteTarget?.type === "user"
+            ? `Are you sure you want to permanently delete "${deleteTarget.item.username}" (${deleteTarget.item.email})?`
+            : deleteTarget
+              ? `Are you sure you want to permanently delete this transaction for ${deleteTarget.item.customer_username} (RM ${Number(deleteTarget.item.total_amount).toFixed(2)})?`
+              : ""
+        }
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onClose={() => setDeleteTarget(null)}
       />
     </div>
   );

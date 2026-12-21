@@ -39,6 +39,14 @@ export async function updateTransaction({
   return data;
 }
 
+export async function deleteTransaction(transactionId) {
+  const { data, error } = await supabase.rpc("admin_delete_transaction", {
+    p_transaction_id: transactionId,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function fetchUsers() {
   const { data, error } = await supabase.rpc("admin_get_users");
   if (error) throw error;
@@ -56,6 +64,14 @@ export async function updateUser({
     p_role: user_role,
     p_username: username,
     p_address: address,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteUser(userId) {
+  const { data, error } = await supabase.rpc("admin_delete_user", {
+    p_user_id: userId,
   });
   if (error) throw error;
   return data;
