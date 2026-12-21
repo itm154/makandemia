@@ -6,11 +6,21 @@ import { Modal } from "../../components/Modal";
 import { TextArea } from "../../components/TextArea";
 import { TextField } from "../../components/TextField";
 import { useToast } from "../../context/ToastContext";
+import { useFormChanges } from "../../hooks/useFormChanges";
 import {
   createFoodItem,
   updateFoodItem,
   uploadFoodImage,
 } from "../../lib/vendors";
+
+const EMPTY_ITEM = {
+  name: "",
+  category: "",
+  description: "",
+  price: "",
+  isAvailable: true,
+  file: null,
+};
 
 export function FoodItemModal({
   open,
@@ -21,12 +31,12 @@ export function FoodItemModal({
   onSaved,
 }) {
   const isEdit = Boolean(item);
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
-  const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
-  const [isAvailable, setIsAvailable] = useState(true);
-  const [file, setFile] = useState(null);
+  const { values, hasChanges, setField, reset } = useFormChanges(EMPTY_ITEM, {
+    trim: ["name", "category", "description"],
+    normalize: {
+      price: (v) => (v === "" ? "" : Number(v)),
+    },
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -34,23 +44,27 @@ export function FoodItemModal({
 
   useEffect(() => {
     if (!open) return;
-    setName(item?.name ?? "");
-    setCategory(item?.category ?? "");
-    setDescription(item?.description ?? "");
-    setPrice(item?.price != null ? String(item.price) : "");
-    setIsAvailable(item?.is_available ?? true);
-    setFile(null);
+    reset({
+      name: item?.name ?? "",
+      category: item?.category ?? "",
+      description: item?.description ?? "",
+      price: item?.price != null ? String(item.price) : "",
+      isAvailable: item?.is_available ?? true,
+      file: null,
+    });
     setError("");
-  }, [open, item]);
+  }, [open, item, reset]);
 
-  const parsedPrice = Number(price);
+  const parsedPrice = Number(values.price);
   const priceInvalid =
-    price === "" ||
+    values.price === "" ||
     Number.isNaN(parsedPrice) ||
     parsedPrice < 0 ||
     parsedPrice > 99999999.99;
   const canSubmit =
-    name.trim().length > 0 && !priceInvalid && (isEdit || Boolean(file));
+    values.name.trim().length > 0 &&
+    !priceInvalid &&
+    (isEdit ? hasChanges : Boolean(values.file));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -59,15 +73,17 @@ export function FoodItemModal({
     setError("");
     setSaving(true);
     try {
-      const imageUrl = file ? await uploadFoodImage(userId, file) : null;
+      const imageUrl = values.file
+        ? await uploadFoodImage(userId, values.file)
+        : null;
 
       if (isEdit) {
         const updates = {
-          name: name.trim(),
-          category: category.trim() || null,
-          description: description.trim() || null,
+          name: values.name.trim(),
+          category: values.category.trim() || null,
+          description: values.description.trim() || null,
           price: parsedPrice,
-          is_available: isAvailable,
+          is_available: values.isAvailable,
         };
         if (imageUrl) updates.image = imageUrl;
 
@@ -77,11 +93,11 @@ export function FoodItemModal({
       } else {
         const created = await createFoodItem({
           vendorId,
-          name,
-          category,
-          description,
+          name: values.name,
+          category: values.category,
+          description: values.description,
           price: parsedPrice,
-          isAvailable,
+          isAvailable: values.isAvailable,
           imageUrl,
         });
         onSaved(created);
@@ -108,8 +124,8 @@ export function FoodItemModal({
           label="Name:"
           type="text"
           required
-          value={name}
-          onInput={(e) => setName(e.currentTarget.value)}
+          value={values.name}
+          onInput={(e) => setField("name", e.currentTarget.value)}
         />
 
         <TextField
@@ -117,8 +133,8 @@ export function FoodItemModal({
           label="Category:"
           type="text"
           maxLength={120}
-          value={category}
-          onInput={(e) => setCategory(e.currentTarget.value)}
+          value={values.category}
+          onInput={(e) => setField("category", e.currentTarget.value)}
         />
 
         <TextField
@@ -129,15 +145,15 @@ export function FoodItemModal({
           max="99999999.99"
           step="0.01"
           required
-          value={price}
-          onInput={(e) => setPrice(e.currentTarget.value)}
+          value={values.price}
+          onInput={(e) => setField("price", e.currentTarget.value)}
         />
 
         <TextArea
           id="food-description"
           label="Description:"
-          value={description}
-          onInput={(e) => setDescription(e.currentTarget.value)}
+          value={values.description}
+          onInput={(e) => setField("description", e.currentTarget.value)}
         />
 
         <TextField
@@ -146,14 +162,14 @@ export function FoodItemModal({
           type="file"
           accept="image/*"
           required={!isEdit}
-          onChange={(e) => setFile(e.currentTarget.files?.[0] ?? null)}
+          onChange={(e) => setField("file", e.currentTarget.files?.[0] ?? null)}
         />
 
         <Checkbox
           id="food-available"
           label="Available"
-          checked={isAvailable}
-          onChange={(e) => setIsAvailable(e.currentTarget.checked)}
+          checked={values.isAvailable}
+          onChange={(e) => setField("isAvailable", e.currentTarget.checked)}
         />
 
         {error && <div class="text-re text-sm">{error}</div>}

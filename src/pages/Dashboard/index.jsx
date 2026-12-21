@@ -8,23 +8,34 @@ import {
 import { useState, useEffect } from "preact/hooks";
 import { Pencil, Trash } from "lucide-preact";
 import { TextField } from "../../components/TextField";
+import { SelectField } from "../../components/SelectField";
 import { Button } from "../../components/Buttons";
 import { ConfirmModal } from "../../components/ConfirmModal";
+import { RequireAuth } from "../../components/RequireAuth";
 import { EditTransactionModal } from "./EditTransactionModal";
 import { EditUserModal } from "./EditUserModal";
 import { TransactionsChart } from "./TransactionsChart";
 import { UserChart } from "./UserChart";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import { NotFound } from "../_404";
+import { formatDateTime, formatMoney } from "../../lib/format";
 
-const dateFormatter = new Intl.DateTimeFormat("en-MY", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Kuching",
-});
+const GRANULARITY_OPTIONS = [
+  { value: "hour", label: "Hour" },
+  { value: "day", label: "Day" },
+  { value: "week", label: "Week" },
+  { value: "month", label: "Month" },
+];
 
 export function Dashboard() {
+  return (
+    <RequireAuth role="administrator">
+      <Page />
+    </RequireAuth>
+  );
+}
+
+function Page() {
   const [transactions, setTransactions] = useState([]);
   const [users, setUsers] = useState([]);
   const [stats, setStats] = useState([]);
@@ -42,7 +53,7 @@ export function Dashboard() {
   const endTime = dateTo ? `${dateTo}T23:59:59.999+08:00` : null;
   const invalidRange = Boolean(dateFrom && dateTo && dateFrom > dateTo);
 
-  const { user, role } = useAuth();
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -95,9 +106,6 @@ export function Dashboard() {
       active = false;
     };
   }, []);
-
-  if (!user) return <NotFound />;
-  if (role !== "administrator") return <NotFound />;
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
@@ -167,7 +175,7 @@ export function Dashboard() {
                     <td>{u.email}</td>
                     <td style="text-transform: capitalize">{u.role}</td>
                     <td>{u.address || "—"}</td>
-                    <td>{dateFormatter.format(new Date(u.created_at))}</td>
+                    <td>{formatDateTime(u.created_at)}</td>
                     <td>
                       <div class="flex flex-row gap-2">
                         <Button
@@ -215,22 +223,13 @@ export function Dashboard() {
             min={dateFrom || undefined}
             onInput={(e) => setDateTo(e.currentTarget.value)}
           />
-          <div class="flex flex-col gap-0.5">
-            <label class="px-1" for="chart-granularity">
-              Group by
-            </label>
-            <select
-              id="chart-granularity"
-              class="text-input"
-              value={granularity}
-              onChange={(e) => setGranularity(e.currentTarget.value)}
-            >
-              <option value="hour">Hour</option>
-              <option value="day">Day</option>
-              <option value="week">Week</option>
-              <option value="month">Month</option>
-            </select>
-          </div>
+          <SelectField
+            id="chart-granularity"
+            label="Group by"
+            value={granularity}
+            options={GRANULARITY_OPTIONS}
+            onChange={(e) => setGranularity(e.currentTarget.value)}
+          />
           {(dateFrom || dateTo) && (
             <Button
               variant="secondary"
@@ -277,9 +276,7 @@ export function Dashboard() {
                     <td style="text-transform: capitalize">
                       {tx.payment_status}
                     </td>
-                    <td>
-                      {dateFormatter.format(new Date(tx.transaction_datetime))}
-                    </td>
+                    <td>{formatDateTime(tx.transaction_datetime)}</td>
                     <td>
                       <div class="flex flex-row gap-2">
                         <Button
@@ -337,7 +334,7 @@ export function Dashboard() {
           deleteTarget?.type === "user"
             ? `Are you sure you want to permanently delete "${deleteTarget.item.username}" (${deleteTarget.item.email})?`
             : deleteTarget
-              ? `Are you sure you want to permanently delete this transaction for ${deleteTarget.item.customer_username} (RM ${Number(deleteTarget.item.total_amount).toFixed(2)})?`
+              ? `Are you sure you want to permanently delete this transaction for ${deleteTarget.item.customer_username} (${formatMoney(deleteTarget.item.total_amount)})?`
               : ""
         }
         confirmLabel="Delete"

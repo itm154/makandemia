@@ -1,11 +1,7 @@
 import { Button } from "./Buttons";
+import { formatMoney } from "../lib/format";
 
 import { Plus, Minus, Pencil, Trash2 } from "lucide-preact";
-
-const formatMoney = (value) =>
-  value != null && !Number.isNaN(Number(value))
-    ? `RM${Number(value).toFixed(2)}`
-    : null;
 
 export function FoodCard({
   name,

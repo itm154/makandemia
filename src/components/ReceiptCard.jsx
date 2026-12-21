@@ -1,4 +1,5 @@
 import logo from "../assets/logo.png";
+import { formatDateTime, formatMoney } from "../lib/format";
 
 function printReceipt(event) {
   const receipt = event.currentTarget.closest("details");
@@ -27,8 +28,8 @@ export function ReceiptCard({ title, receipt }) {
         <span class="font-serif font-semibold">{title}</span>
 
         <span class="font-medium tabular-nums">
-          {" — RM"}
-          {Number(receipt.total_amount).toFixed(2)}
+          {" — "}
+          {formatMoney(receipt.total_amount)}
         </span>
       </summary>
 
@@ -52,9 +53,7 @@ export function ReceiptCard({ title, receipt }) {
 
       <p class="text-tx-2 mb-3 text-sm">
         {receiptNumber != null ? "Issued: " : "Ordered: "}
-        {new Date(timestamp).toLocaleString("en-MY", {
-          timeZone: "Asia/Kuala_Lumpur",
-        })}
+        {formatDateTime(timestamp)}
       </p>
 
       <hr class="border-ui-3 my-3" />
@@ -66,8 +65,7 @@ export function ReceiptCard({ title, receipt }) {
           </span>
 
           <span class="tabular-nums">
-            RM
-            {(item.quantity * item.unit_price).toFixed(2)}
+            {formatMoney(item.quantity * item.unit_price)}
           </span>
         </div>
       ))}
@@ -77,25 +75,19 @@ export function ReceiptCard({ title, receipt }) {
       <div class="flex justify-between">
         <span>Subtotal</span>
 
-        <span class="tabular-nums">
-          RM{Number(receipt.subtotal).toFixed(2)}
-        </span>
+        <span class="tabular-nums">{formatMoney(receipt.subtotal)}</span>
       </div>
 
       <div class="flex justify-between">
         <span>Discount</span>
 
-        <span class="tabular-nums">
-          RM{Number(receipt.discount_amount).toFixed(2)}
-        </span>
+        <span class="tabular-nums">{formatMoney(receipt.discount_amount)}</span>
       </div>
 
       <div class="mt-2 flex justify-between font-bold">
         <span>{isPaid ? "Total Paid" : "Total"}</span>
 
-        <span class="tabular-nums">
-          RM{Number(receipt.total_amount).toFixed(2)}
-        </span>
+        <span class="tabular-nums">{formatMoney(receipt.total_amount)}</span>
       </div>
 
       <button

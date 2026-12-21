@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { formatMoney } from "./format";
 
 const VENDOR_BUCKET =
   import.meta.env.VITE_SUPABASE_VENDOR_BUCKET || "vendor_images";
@@ -13,8 +14,8 @@ function formatPriceRange(minPrice, maxPrice) {
   const max = Number(maxPrice);
   const priceRange =
     min === max
-      ? `RM${min.toFixed(2)}`
-      : `RM${min.toFixed(2)} - RM${max.toFixed(2)}`;
+      ? formatMoney(min)
+      : `${formatMoney(min)} - ${formatMoney(max)}`;
 
   return { minPrice: min, maxPrice: max, priceRange };
 }

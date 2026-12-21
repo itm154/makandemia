@@ -2,10 +2,12 @@ import { useEffect, useState } from "preact/hooks";
 import { Save, X } from "lucide-preact";
 import { Button } from "../../components/Buttons";
 import { Modal } from "../../components/Modal";
+import { SelectField } from "../../components/SelectField";
 import { updateTransaction } from "../../lib/dashboard";
+import { formatMoney } from "../../lib/format";
 import { useFormChanges } from "../../hooks/useFormChanges";
 
-const ORDER_STATUSES = [
+const ORDER_STATUS_OPTIONS = [
   "pending",
   "confirmed",
   "preparing",
@@ -13,12 +15,11 @@ const ORDER_STATUSES = [
   "out_for_delivery",
   "completed",
   "cancelled",
-];
+].map((s) => ({ value: s, label: s.replaceAll("_", " ") }));
 
 const PAYMENT_STATUSES = ["pending", "paid", "failed", "refunded"];
 
 const PAYMENT_METHODS = [
-  { value: "", label: "Unset" },
   { value: "cod", label: "COD" },
   { value: "online_banking", label: "Online Banking" },
 ];
@@ -78,64 +79,34 @@ export function EditTransactionModal({ transaction, onClose, onSaved }) {
       disableClose={loading}
     >
       <p class="text-tx-2 text-sm">
-        {transaction.customer_username} · {transaction.vendor_name} · RM{" "}
-        {Number(transaction.total_amount).toFixed(2)}
+        {transaction.customer_username} · {transaction.vendor_name} ·{" "}
+        {formatMoney(transaction.total_amount)}
       </p>
 
       <form onSubmit={handleSubmit} class="flex flex-col gap-4">
-        <div class="flex flex-col gap-0.5">
-          <label class="px-1" for="tx-order-status">
-            Order Status
-          </label>
-          <select
-            id="tx-order-status"
-            class="text-input"
-            value={values.orderStatus}
-            onChange={(e) => setField("orderStatus", e.currentTarget.value)}
-          >
-            {ORDER_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {s.replaceAll("_", " ")}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          id="tx-order-status"
+          label="Order Status"
+          value={values.orderStatus}
+          options={ORDER_STATUS_OPTIONS}
+          onChange={(e) => setField("orderStatus", e.currentTarget.value)}
+        />
 
-        <div class="flex flex-col gap-0.5">
-          <label class="px-1" for="tx-payment-status">
-            Payment Status
-          </label>
-          <select
-            id="tx-payment-status"
-            class="text-input"
-            value={values.paymentStatus}
-            onChange={(e) => setField("paymentStatus", e.currentTarget.value)}
-          >
-            {PAYMENT_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          id="tx-payment-status"
+          label="Payment Status"
+          value={values.paymentStatus}
+          options={PAYMENT_STATUSES}
+          onChange={(e) => setField("paymentStatus", e.currentTarget.value)}
+        />
 
-        <div class="flex flex-col gap-0.5">
-          <label class="px-1" for="tx-payment-method">
-            Payment Method
-          </label>
-          <select
-            id="tx-payment-method"
-            class="text-input"
-            value={values.paymentMethod}
-            onChange={(e) => setField("paymentMethod", e.currentTarget.value)}
-          >
-            {PAYMENT_METHODS.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          id="tx-payment-method"
+          label="Payment Method"
+          value={values.paymentMethod}
+          options={PAYMENT_METHODS}
+          onChange={(e) => setField("paymentMethod", e.currentTarget.value)}
+        />
 
         {error && <div class="text-re text-sm">{error}</div>}
 

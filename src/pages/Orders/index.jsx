@@ -1,63 +1,41 @@
 import { useState, useEffect } from "preact/hooks";
-import { supabase } from "../../lib/supabase";
-import { useAuth } from "../../context/AuthContext";
+import { fetchUserReceipts } from "../../lib/orders";
+import { RequireAuth } from "../../components/RequireAuth";
 import { ReceiptCard } from "../../components/ReceiptCard";
 
 export function Orders() {
-  const { user, loading } = useAuth();
-
-  if (loading) return <p>Loading...</p>;
-  if (!user) return <p>Please log in first.</p>;
-
-  return <ReceiptList key={user.id} userId={user.id} />;
+  return (
+    <RequireAuth
+      fallback={<p>Please log in first.</p>}
+      loadingFallback={<p>Loading...</p>}
+    >
+      {({ user }) => <Page key={user.id} userId={user.id} />}
+    </RequireAuth>
+  );
 }
 
-function ReceiptList({ userId }) {
+function Page({ userId }) {
   const [receipts, setReceipts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    //fetches the receipts from the database based on the ID
-    async function fetchReceipts() {
-      const { data, error } = await supabase
-        .from("transactions")
-        .select(
-          `
-          id,
-          transaction_datetime,
-          subtotal,
-          discount_amount,
-          total_amount,
-          receipts!inner(
-            receipt_number,
-            issued_at
-          ),
-          vendors(name),
-          transaction_items(
-            id,
-            quantity,
-            unit_price,
-            food_items(name)
-          )
-        `,
-        )
-        .eq("user_id", userId)
-        .eq("payment_status", "paid")
-        .order("transaction_datetime", {
-          ascending: false,
-        });
+    let cancelled = false;
 
-      if (error) {
-        setError(error.message);
-      } else {
-        setReceipts(data ?? []);
-      }
+    fetchUserReceipts(userId)
+      .then((data) => {
+        if (!cancelled) setReceipts(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-      setLoading(false);
-    }
-
-    fetchReceipts();
+    return () => {
+      cancelled = true;
+    };
   }, [userId]);
 
   if (loading) return <p>Loading receipts...</p>;

@@ -8,9 +8,7 @@ import { Button } from "../../components/Buttons";
 import { FoodCard } from "../../components/FoodCard";
 import { RadioGroup } from "../../components/RadioGroup";
 import { TextArea } from "../../components/TextArea";
-
-//formats the currency in RM0.00 format
-const money = (amount) => `RM${Number(amount).toFixed(2)}`;
+import { formatMoney as money } from "../../lib/format";
 
 //retrives user information to check if the user is logged in correctly
 export function Cart() {

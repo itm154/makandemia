@@ -1,20 +1,18 @@
 import { useState, useEffect } from "preact/hooks";
-import { supabase } from "../../lib/supabase";
+import { fetchVendorTransactions } from "../../lib/orders";
 import { fetchVendorByUserId } from "../../lib/vendors";
-import { useAuth } from "../../context/AuthContext";
+import { RequireAuth } from "../../components/RequireAuth";
 import { ReceiptCard } from "../../components/ReceiptCard";
-import { NotFound } from "../_404";
 
 export function MyRestaurant() {
-  const { user, role, loading } = useAuth();
-
-  if (loading) return <p>Loading...</p>;
-  if (!user || role !== "vendor") return <NotFound />;
-
-  return <VendorReceipts key={user.id} userId={user.id} />;
+  return (
+    <RequireAuth role="vendor" loadingFallback={<p>Loading...</p>}>
+      {({ user }) => <Page key={user.id} userId={user.id} />}
+    </RequireAuth>
+  );
 }
 
-function VendorReceipts({ userId }) {
+function Page({ userId }) {
   const [vendor, setVendor] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,39 +34,8 @@ function VendorReceipts({ userId }) {
           return;
         }
 
-        const { data, error: txError } = await supabase
-          .from("transactions")
-          .select(
-            `
-            id,
-            transaction_datetime,
-            subtotal,
-            discount_amount,
-            total_amount,
-            payment_status,
-            order_status,
-            profiles(username),
-            receipts(
-              receipt_number,
-              issued_at
-            ),
-            transaction_items(
-              id,
-              quantity,
-              unit_price,
-              food_items(name)
-            )
-          `,
-          )
-          .eq("vendor_id", vendorData.id)
-          .order("transaction_datetime", { ascending: false });
-
-        if (cancelled) return;
-        if (txError) {
-          setError(txError.message);
-        } else {
-          setTransactions(data ?? []);
-        }
+        const data = await fetchVendorTransactions(vendorData.id);
+        if (!cancelled) setTransactions(data);
       } catch (err) {
         if (!cancelled) setError(err.message);
       } finally {

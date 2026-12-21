@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { Save, X } from "lucide-preact";
 import { Button } from "../../components/Buttons";
 import { Modal } from "../../components/Modal";
+import { SelectField } from "../../components/SelectField";
 import { TextField } from "../../components/TextField";
 import { updateUser } from "../../lib/dashboard";
 import { useFormChanges } from "../../hooks/useFormChanges";
@@ -73,23 +74,13 @@ export function EditUserModal({ user, onClose, onSaved }) {
           onInput={(e) => setField("username", e.currentTarget.value)}
         />
 
-        <div class="flex flex-col gap-0.5">
-          <label class="px-1" for="edit-user-role">
-            Role
-          </label>
-          <select
-            id="edit-user-role"
-            class="text-input"
-            value={values.role}
-            onChange={(e) => setField("role", e.currentTarget.value)}
-          >
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          id="edit-user-role"
+          label="Role"
+          value={values.role}
+          options={ROLES}
+          onChange={(e) => setField("role", e.currentTarget.value)}
+        />
 
         <TextField
           id="edit-user-address"
