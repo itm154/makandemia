@@ -1,7 +1,9 @@
 import { useState, useEffect } from "preact/hooks";
-import { fetchVendorTransactions } from "../../lib/orders";
+import { fetchVendorTransactions, updateOrderStatus } from "../../lib/orders";
 import { fetchVendorByUserId } from "../../lib/vendors";
+import { useToast } from "../../context/ToastContext";
 import { RequireAuth } from "../../components/RequireAuth";
+import { OrderCard } from "../../components/OrderCard";
 import { ReceiptCard } from "../../components/ReceiptCard";
 
 export function MyRestaurant() {
@@ -16,7 +18,9 @@ function Page({ userId }) {
   const [vendor, setVendor] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [busyOrderId, setBusyOrderId] = useState(null);
   const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     let cancelled = false;
@@ -60,21 +64,65 @@ function Page({ userId }) {
     );
   }
 
+  const handleUpdateStatus = async (orderId, nextStatus) => {
+    setBusyOrderId(orderId);
+    try {
+      const updatedStatus = await updateOrderStatus(orderId, nextStatus);
+      setTransactions((prev) =>
+        prev.map((tx) =>
+          tx.id === orderId ? { ...tx, order_status: updatedStatus } : tx,
+        ),
+      );
+      showToast(`Order marked as ${updatedStatus.replaceAll("_", " ")}.`);
+    } catch (err) {
+      showToast(err.message || "Failed to update order status.", {
+        variant: "error",
+        duration: 4000,
+      });
+    } finally {
+      setBusyOrderId(null);
+    }
+  };
+
+  const ongoingOrders = transactions.filter(
+    (tx) => tx.order_status !== "completed" && tx.order_status !== "cancelled",
+  );
+
   return (
-    <div class="receipts-page mx-auto flex max-w-lg flex-col gap-4">
-      <h1 class="text-4xl">Transactions</h1>
+    <div class="mx-auto flex max-w-lg flex-col gap-4">
+      <div class="flex flex-col gap-4 print:hidden">
+        <h1 class="text-4xl">Ongoing Orders</h1>
 
-      {transactions.length === 0 && (
-        <p class="text-tx-2">No transactions yet.</p>
-      )}
+        {ongoingOrders.length === 0 && (
+          <p class="text-tx-2">No ongoing orders.</p>
+        )}
 
-      {transactions.map((tx) => (
-        <ReceiptCard
-          key={tx.id}
-          title={tx.profiles?.username || "Customer"}
-          receipt={tx}
-        />
-      ))}
+        {ongoingOrders.map((order) => (
+          <OrderCard
+            key={order.id}
+            title={order.profiles?.username || "Customer"}
+            order={order}
+            busy={busyOrderId === order.id}
+            onUpdateStatus={handleUpdateStatus}
+          />
+        ))}
+      </div>
+
+      <div class="receipts-page flex flex-col gap-4">
+        <h1 class="text-4xl">Transactions</h1>
+
+        {transactions.length === 0 && (
+          <p class="text-tx-2">No transactions yet.</p>
+        )}
+
+        {transactions.map((tx) => (
+          <ReceiptCard
+            key={tx.id}
+            title={tx.profiles?.username || "Customer"}
+            receipt={tx}
+          />
+        ))}
+      </div>
     </div>
   );
 }

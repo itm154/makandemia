@@ -113,10 +113,20 @@ function CartPage() {
 
       if (error) throw error;
 
-      //if order is placed succesfully, a message will notify the user
-      setMessage(
-        `Order placed successfully.Thank you for your order! ( ˶ˆᗜˆ˵ ) Payment is pending. Order ID: ${data}`,
+      const { error: receiptError } = await supabase.functions.invoke(
+        "send-order-receipt",
+        { body: { transactionId: data } },
       );
+
+      if (receiptError) {
+        setCheckoutError(
+          `Order placed (ID: ${data}), but receipt email failed: ${receiptError.message}`,
+        );
+      } else {
+        setMessage(
+          `Order placed successfully! Receipt sent to your email. Order ID: ${data}`,
+        );
+      }
 
       //if the order is succefully placed, the cart will refresh to show the updated cart items
       try {

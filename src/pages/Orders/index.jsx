@@ -1,6 +1,7 @@
 import { useState, useEffect } from "preact/hooks";
-import { fetchUserReceipts } from "../../lib/orders";
+import { fetchUserReceipts, fetchUserOrders } from "../../lib/orders";
 import { RequireAuth } from "../../components/RequireAuth";
+import { OrderCard } from "../../components/OrderCard";
 import { ReceiptCard } from "../../components/ReceiptCard";
 
 export function Orders() {
@@ -16,15 +17,18 @@ export function Orders() {
 
 function Page({ userId }) {
   const [receipts, setReceipts] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
 
-    fetchUserReceipts(userId)
-      .then((data) => {
-        if (!cancelled) setReceipts(data);
+    Promise.all([fetchUserReceipts(userId), fetchUserOrders(userId)])
+      .then(([receiptData, orderData]) => {
+        if (cancelled) return;
+        setReceipts(receiptData);
+        setOrders(orderData);
       })
       .catch((err) => {
         if (!cancelled) setError(err.message);
@@ -38,22 +42,37 @@ function Page({ userId }) {
     };
   }, [userId]);
 
-  if (loading) return <p>Loading receipts...</p>;
+  if (loading) return <p>Loading Information...</p>;
   if (error) return <p class="text-re">{error}</p>;
 
   return (
-    <div class="receipts-page mx-auto flex max-w-lg flex-col gap-4">
-      <h1 class="text-4xl">Receipts</h1>
+    <div class="mx-auto flex max-w-lg flex-col gap-4">
+      <div class="flex flex-col gap-4 print:hidden">
+        <h1 class="text-4xl">My Orders</h1>
 
-      {receipts.length === 0 && <p class="text-tx-2">No receipts yet.</p>}
+        {orders.length === 0 && <p class="text-tx-2">No orders yet.</p>}
 
-      {receipts.map((receipt) => (
-        <ReceiptCard
-          key={receipt.id}
-          title={receipt.vendors?.name || "Deleted restaurant"}
-          receipt={receipt}
-        />
-      ))}
+        {orders.map((order) => (
+          <OrderCard
+            key={order.id}
+            title={order.vendors?.name || "Deleted restaurant"}
+            order={order}
+          />
+        ))}
+      </div>
+      <div class="receipts-page flex flex-col gap-4">
+        <h1 class="text-4xl">Past Orders (Receipts)</h1>
+
+        {receipts.length === 0 && <p class="text-tx-2">No receipts yet.</p>}
+
+        {receipts.map((receipt) => (
+          <ReceiptCard
+            key={receipt.id}
+            title={receipt.vendors?.name || "Deleted restaurant"}
+            receipt={receipt}
+          />
+        ))}
+      </div>
     </div>
   );
 }
