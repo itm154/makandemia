@@ -54,20 +54,23 @@ export async function fetchUserOrders(userId) {
   return data ?? [];
 }
 
-export async function fetchVendorTransactions(vendorId) {
-  const { data, error } = await supabase
-    .from("transactions")
-    .select(
-      `
-      ${BASE_TRANSACTION_SELECT},
-      profiles(username)
-    `,
-    )
-    .eq("vendor_id", vendorId)
-    .order("transaction_datetime", { ascending: false });
+export async function fetchVendorTransactions() {
+  const { data, error } = await supabase.rpc("get_vendor_orders").single();
 
   if (error) throw error;
-  return data ?? [];
+
+  return {
+    vendorId: data?.vendor_id ?? null,
+    transactions: (data?.orders ?? []).map(({ items = [], ...tx }) => ({
+      ...tx,
+      transaction_items: items.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+        food_items: { name: item.food_name },
+      })),
+    })),
+  };
 }
 
 export async function updateOrderStatus(transactionId, newStatus) {

@@ -85,8 +85,6 @@ ALTER TABLE public.transactions enable ROW LEVEL SECURITY;
 
 ALTER TABLE public.transaction_items enable ROW LEVEL SECURITY;
 
-ALTER TABLE public.receipts enable ROW LEVEL SECURITY;
-
 DROP policy IF EXISTS "Public profiles are viewable by everyone" ON public.profiles;
 
 DROP policy IF EXISTS "Users can update their own profile" ON public.profiles;
@@ -480,26 +478,6 @@ DROP policy IF EXISTS "transaction_items_update_admin" ON public.transaction_ite
 DROP policy IF EXISTS "transaction_items_delete_admin" ON public.transaction_items;
 
 CREATE policy "transaction_items_delete_admin" ON public.transaction_items FOR DELETE TO authenticated USING (public.is_admin ());
-
-DROP policy IF EXISTS "Customers view own receipts" ON public.receipts;
-
-CREATE policy "Customers view own receipts" ON public.receipts FOR
-SELECT
-  TO authenticated USING (
-    EXISTS (
-      SELECT
-        1
-      FROM
-        public.transactions t
-      WHERE
-        t.id = receipts.transaction_id
-        AND (
-          t.user_id = auth.uid ()
-          OR public.owns_vendor (t.vendor_id)
-          OR public.is_admin ()
-        )
-    )
-  );
 
 DROP policy IF EXISTS "Authenticated Write jqy633_0" ON STORAGE.objects;
 

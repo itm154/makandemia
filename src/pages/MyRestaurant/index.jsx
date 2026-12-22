@@ -1,6 +1,5 @@
 import { useState, useEffect } from "preact/hooks";
 import { fetchVendorTransactions, updateOrderStatus } from "../../lib/orders";
-import { fetchVendorByUserId } from "../../lib/vendors";
 import { useToast } from "../../context/ToastContext";
 import { RequireAuth } from "../../components/RequireAuth";
 import { OrderCard } from "../../components/OrderCard";
@@ -9,13 +8,13 @@ import { ReceiptCard } from "../../components/ReceiptCard";
 export function MyRestaurant() {
   return (
     <RequireAuth role="vendor" loadingFallback={<p>Loading...</p>}>
-      {({ user }) => <Page key={user.id} userId={user.id} />}
+      {({ user }) => <Page key={user.id} />}
     </RequireAuth>
   );
 }
 
-function Page({ userId }) {
-  const [vendor, setVendor] = useState(null);
+function Page() {
+  const [vendorId, setVendorId] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyOrderId, setBusyOrderId] = useState(null);
@@ -29,17 +28,10 @@ function Page({ userId }) {
       setLoading(true);
       setError("");
       try {
-        const vendorData = await fetchVendorByUserId(userId);
+        const data = await fetchVendorTransactions();
         if (cancelled) return;
-        setVendor(vendorData);
-
-        if (!vendorData) {
-          setTransactions([]);
-          return;
-        }
-
-        const data = await fetchVendorTransactions(vendorData.id);
-        if (!cancelled) setTransactions(data);
+        setVendorId(data.vendorId);
+        setTransactions(data.transactions);
       } catch (err) {
         if (!cancelled) setError(err.message);
       } finally {
@@ -51,11 +43,11 @@ function Page({ userId }) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, []);
 
   if (loading) return <p>Loading transactions...</p>;
   if (error) return <p class="text-re">{error}</p>;
-  if (!vendor) {
+  if (!vendorId) {
     return (
       <div class="mx-auto flex max-w-lg flex-col gap-2">
         <h1 class="text-4xl">My Restaurant</h1>
@@ -100,7 +92,7 @@ function Page({ userId }) {
         {ongoingOrders.map((order) => (
           <OrderCard
             key={order.id}
-            title={order.profiles?.username || "Customer"}
+            title={order.customer_username || "Customer"}
             order={order}
             busy={busyOrderId === order.id}
             onUpdateStatus={handleUpdateStatus}
@@ -118,7 +110,7 @@ function Page({ userId }) {
         {transactions.map((tx) => (
           <ReceiptCard
             key={tx.id}
-            title={tx.profiles?.username || "Customer"}
+            title={tx.customer_username || "Customer"}
             receipt={tx}
           />
         ))}
