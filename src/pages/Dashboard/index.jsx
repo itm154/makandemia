@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 
-import { Pencil, Trash } from "lucide-preact";
+import { Pencil, Printer, Trash } from "lucide-preact";
 
 import { Button } from "../../components/Buttons";
 import { ConfirmModal } from "../../components/ConfirmModal";
@@ -29,6 +29,32 @@ const GRANULARITY_OPTIONS = [
   { value: "week", label: "Week" },
   { value: "month", label: "Month" },
 ];
+
+function printDashboard(event) {
+  const page = event.currentTarget.closest(".dashboard-page");
+  if (!page) return;
+
+  const snapshots = [];
+  for (const canvas of page.querySelectorAll("canvas")) {
+    const img = document.createElement("img");
+    img.src = canvas.toDataURL("image/png");
+    img.className = "print-chart-snapshot";
+    canvas.after(img);
+    snapshots.push(img);
+  }
+
+  page.classList.add("dashboard-printing");
+  window.addEventListener(
+    "afterprint",
+    () => {
+      page.classList.remove("dashboard-printing");
+      for (const img of snapshots) img.remove();
+    },
+    { once: true },
+  );
+
+  window.print();
+}
 
 export function Dashboard() {
   return (
@@ -143,10 +169,21 @@ function Page() {
   };
 
   return (
-    <div class="m-auto flex max-w-7xl flex-col gap-4">
-      <h1 class="text-4xl">Dashboard</h1>
+    <div class="dashboard-page m-auto flex max-w-7xl flex-col gap-4">
+      <div class="flex items-center justify-between gap-2">
+        <h1 class="text-4xl">Dashboard</h1>
+        <Button
+          variant="secondary"
+          type="button"
+          class="print:hidden"
+          onClick={printDashboard}
+        >
+          <Printer size={16} />
+          Print / Save as PDF
+        </Button>
+      </div>
       <h2 class="text-2xl">Insights</h2>
-      <div class="flex flex-col gap-2 md:flex-row">
+      <div class="flex flex-col gap-2 md:flex-row print:flex-col print:gap-4">
         <UserChart users={users} />
         <TransactionsChart stats={stats} granularity={granularity} />
       </div>
@@ -161,7 +198,7 @@ function Page() {
                 <th>Role</th>
                 <th>Address</th>
                 <th>Joined</th>
-                <th></th>
+                <th class="print:hidden"></th>
               </tr>
             </thead>
             <tbody>
@@ -179,7 +216,7 @@ function Page() {
                     <td style="text-transform: capitalize">{u.role}</td>
                     <td>{u.address || "—"}</td>
                     <td>{formatDateTime(u.created_at)}</td>
-                    <td>
+                    <td class="print:hidden">
                       <div class="flex flex-row gap-2">
                         <Button
                           variant="secondary"
@@ -209,7 +246,7 @@ function Page() {
       </div>
       <div class="flex flex-col gap-2">
         <h2 class="text-2xl">Transactions</h2>
-        <div class="flex flex-row gap-2">
+        <div class="flex flex-row gap-2 print:hidden">
           <TextField
             id="date-from"
             label="From"
@@ -245,6 +282,12 @@ function Page() {
             </Button>
           )}
         </div>
+        {(dateFrom || dateTo) && (
+          <p class="hidden text-sm print:block">
+            Date range: {dateFrom || "Any"} to {dateTo || "Any"} · Grouped by{" "}
+            {granularity}
+          </p>
+        )}
         {error && <p class="text-re">{error}</p>}
         <TransactionsChart stats={stats} granularity={granularity} />
         <div class="table-wrap">
@@ -257,7 +300,7 @@ function Page() {
                 <th>Order Status</th>
                 <th>Payment Status</th>
                 <th>Datetime</th>
-                <th></th>
+                <th class="print:hidden"></th>
               </tr>
             </thead>
             <tbody>
@@ -280,7 +323,7 @@ function Page() {
                       {tx.payment_status}
                     </td>
                     <td>{formatDateTime(tx.transaction_datetime)}</td>
-                    <td>
+                    <td class="print:hidden">
                       <div class="flex flex-row gap-2">
                         <Button
                           variant="secondary"
