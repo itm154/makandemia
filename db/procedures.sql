@@ -534,8 +534,6 @@ END;
 
 $$;
 
-DROP FUNCTION IF EXISTS public.get_cart ();
-
 CREATE OR REPLACE FUNCTION public.get_cart () RETURNS TABLE (
   cart_id UUID,
   cart_item_id UUID,
@@ -687,7 +685,11 @@ END;
 $$;
 
 -- Checkout
-CREATE OR REPLACE FUNCTION public.checkout_pickup (p_cart_id UUID, p_request_id UUID) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
+CREATE OR REPLACE FUNCTION public.checkout_pickup (
+  p_cart_id UUID,
+  p_request_id UUID,
+  p_payment_method public.payment_method
+) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
 SET
   search_path = '' AS $$
 DECLARE
@@ -710,6 +712,10 @@ IF p_request_id IS NULL THEN RAISE EXCEPTION 'Request ID is required';
 
 END IF;
 
+IF p_payment_method IS NULL THEN RAISE EXCEPTION 'Payment method is required';
+
+END IF;
+
 SELECT
     id INTO v_transaction_id
 FROM
@@ -718,7 +724,8 @@ WHERE
     id = p_request_id
     AND user_id = v_user_id
     AND order_type = 'pickup'
-    AND scheduling_type = 'asap';
+    AND scheduling_type = 'asap'
+    AND payment_method = p_payment_method;
 
 IF FOUND THEN RETURN v_transaction_id;
 
@@ -798,6 +805,7 @@ INSERT INTO
         subtotal,
         discount_amount,
         total_amount,
+        payment_method,
         payment_status,
         order_status
     )
@@ -811,7 +819,8 @@ VALUES
         v_subtotal,
         0,
         v_subtotal,
-        'pending',
+        p_payment_method,
+        'paid',
         'pending'
     )
 RETURNING
@@ -856,7 +865,8 @@ $$;
 CREATE OR REPLACE FUNCTION public.checkout_delivery (
   p_cart_id UUID,
   p_request_id UUID,
-  p_delivery_address TEXT
+  p_delivery_address TEXT,
+  p_payment_method public.payment_method
 ) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER
 SET
   search_path = '' AS $$
@@ -885,6 +895,10 @@ OR trim(p_delivery_address) = '' THEN RAISE EXCEPTION 'Delivery address is requi
 
 END IF;
 
+IF p_payment_method IS NULL THEN RAISE EXCEPTION 'Payment method is required';
+
+END IF;
+
 SELECT
     id INTO v_transaction_id
 FROM
@@ -894,7 +908,8 @@ WHERE
     AND user_id = v_user_id
     AND order_type = 'delivery'
     AND scheduling_type = 'asap'
-    AND delivery_address = trim(p_delivery_address);
+    AND delivery_address = trim(p_delivery_address)
+    AND payment_method = p_payment_method;
 
 IF FOUND THEN RETURN v_transaction_id;
 
@@ -975,6 +990,7 @@ INSERT INTO
         subtotal,
         discount_amount,
         total_amount,
+        payment_method,
         payment_status,
         order_status
     )
@@ -989,7 +1005,8 @@ VALUES
         v_subtotal,
         0,
         v_subtotal,
-        'pending',
+        p_payment_method,
+        'paid',
         'pending'
     )
 RETURNING
@@ -1032,8 +1049,6 @@ END;
 $$;
 
 -- Order Management
-DROP FUNCTION IF EXISTS public.get_vendor_orders ();
-
 CREATE OR REPLACE FUNCTION public.get_vendor_orders () RETURNS TABLE (vendor_id UUID, orders JSONB) LANGUAGE plpgsql STABLE SECURITY INVOKER
 SET
   search_path = '' AS $$
@@ -1505,8 +1520,8 @@ public.add_to_cart (UUID, INT),
 public.get_cart (),
 public.update_cart_quantity (UUID, INT),
 public.remove_from_cart (UUID),
-public.checkout_pickup (UUID, UUID),
-public.checkout_delivery (UUID, UUID, TEXT),
+public.checkout_pickup (UUID, UUID, public.payment_method),
+public.checkout_delivery (UUID, UUID, TEXT, public.payment_method),
 public.get_vendor_orders (),
 public.update_order_status (UUID, public.order_status),
 public.admin_get_transactions (TIMESTAMPTZ, TIMESTAMPTZ),
@@ -1544,8 +1559,8 @@ public.add_to_cart (UUID, INT),
 public.get_cart (),
 public.update_cart_quantity (UUID, INT),
 public.remove_from_cart (UUID),
-public.checkout_pickup (UUID, UUID),
-public.checkout_delivery (UUID, UUID, TEXT),
+public.checkout_pickup (UUID, UUID, public.payment_method),
+public.checkout_delivery (UUID, UUID, TEXT, public.payment_method),
 public.get_vendor_orders (),
 public.update_order_status (UUID, public.order_status),
 public.admin_get_transactions (TIMESTAMPTZ, TIMESTAMPTZ),
