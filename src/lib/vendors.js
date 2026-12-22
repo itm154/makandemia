@@ -1,5 +1,5 @@
-import { supabase } from "./supabase";
 import { formatMoney } from "./format";
+import { supabase } from "./supabase";
 
 const VENDOR_BUCKET =
   import.meta.env.VITE_SUPABASE_VENDOR_BUCKET || "vendor_images";

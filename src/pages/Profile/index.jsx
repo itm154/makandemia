@@ -1,20 +1,19 @@
+import { useEffect, useState } from "preact/hooks";
+
+import { LogOut, UserRoundPen } from "lucide-preact";
+
+import { NotFound } from "../_404";
 import { Button } from "../../components/Buttons";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { PasswordChecklist } from "../../components/PasswordChecklist";
-import { TextField } from "../../components/TextField";
-import { TextArea } from "../../components/TextArea";
 import { RadioGroup } from "../../components/RadioGroup";
+import { TextArea } from "../../components/TextArea";
+import { TextField } from "../../components/TextField";
 import { VendorForm } from "../../components/VendorForm";
-
 import { useAuth } from "../../context/AuthContext";
-import { supabase } from "../../lib/supabase";
-import { useState, useEffect } from "preact/hooks";
 import { useFormChanges } from "../../hooks/useFormChanges";
-
-import { UserRoundPen, LogOut } from "lucide-preact";
-
-import { NotFound } from "../_404";
 import { isPasswordValid, isUsernameValid } from "../../lib/checkFields";
+import { supabase } from "../../lib/supabase";
 
 const ROLE_OPTIONS = [
   { value: "customer", label: "Customer" },

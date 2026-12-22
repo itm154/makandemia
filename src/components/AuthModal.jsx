@@ -1,15 +1,15 @@
 import { useEffect, useState } from "preact/hooks";
+
+import { LogIn, X } from "lucide-preact";
+
+import { useToast } from "../context/ToastContext";
+import { isPasswordValid } from "../lib/checkFields";
 import { supabase } from "../lib/supabase";
 
 import { Button } from "./Buttons";
 import { PasswordChecklist } from "./PasswordChecklist";
 import { RadioGroup } from "./RadioGroup";
 import { TextField } from "./TextField";
-
-import { isPasswordValid } from "../lib/checkFields";
-import { useToast } from "../context/ToastContext";
-
-import { LogIn, X } from "lucide-preact";
 
 const ROLES = [
   { label: "Customer", value: "customer" },

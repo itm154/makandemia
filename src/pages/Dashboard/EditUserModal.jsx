@@ -1,11 +1,13 @@
 import { useEffect, useState } from "preact/hooks";
+
 import { Save, X } from "lucide-preact";
+
 import { Button } from "../../components/Buttons";
 import { Modal } from "../../components/Modal";
 import { SelectField } from "../../components/SelectField";
 import { TextField } from "../../components/TextField";
-import { updateUser } from "../../lib/dashboard";
 import { useFormChanges } from "../../hooks/useFormChanges";
+import { updateUser } from "../../lib/dashboard";
 
 const ROLES = ["customer", "vendor", "rider", "administrator"];
 

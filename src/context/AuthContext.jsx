@@ -1,7 +1,8 @@
 import { createContext } from "preact";
 import { useContext, useEffect, useState } from "preact/hooks";
-import { supabase } from "../lib/supabase";
+
 import { AuthModal } from "../components/AuthModal";
+import { supabase } from "../lib/supabase";
 
 const AuthContext = createContext(null);
 

@@ -1,4 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
+
+import { Pencil, Trash } from "lucide-preact";
+
+import { useAuth } from "../context/AuthContext";
+import { useFormChanges } from "../hooks/useFormChanges";
 import {
   createVendor,
   deleteVendor,
@@ -6,15 +11,11 @@ import {
   updateVendor,
   uploadVendorImage,
 } from "../lib/vendors";
-import { useAuth } from "../context/AuthContext";
-import { useFormChanges } from "../hooks/useFormChanges";
 
-import { TextField } from "./TextField";
-import { TextArea } from "./TextArea";
 import { Button } from "./Buttons";
 import { ConfirmModal } from "./ConfirmModal";
-
-import { Pencil, Trash } from "lucide-preact";
+import { TextArea } from "./TextArea";
+import { TextField } from "./TextField";
 
 const EMPTY_VENDOR = { name: "", category: "", address: "", file: null };
 

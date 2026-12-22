@@ -1,16 +1,18 @@
 //imports cruical libraries and components requried for Cart page
-import { useState, useRef, useEffect } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
+
 import { ShoppingCart } from "lucide-preact";
-import { useAuth } from "../../context/AuthContext";
-import { useCart } from "../../context/CartContext";
-import { useToast } from "../../context/ToastContext";
-import { supabase } from "../../lib/supabase";
+
 import { Button } from "../../components/Buttons";
 import { FoodCard } from "../../components/FoodCard";
 import { Modal } from "../../components/Modal";
 import { RadioGroup } from "../../components/RadioGroup";
 import { TextArea } from "../../components/TextArea";
+import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
+import { useToast } from "../../context/ToastContext";
 import { formatMoney as money } from "../../lib/format";
+import { supabase } from "../../lib/supabase";
 
 const PAYMENT_METHODS = [
   { value: "online_banking", label: "Online banking" },

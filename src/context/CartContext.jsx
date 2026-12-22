@@ -1,11 +1,13 @@
 import { createContext } from "preact";
 import { useContext, useEffect, useMemo, useState } from "preact/hooks";
+
 import {
   addToCart,
   fetchCart,
   removeFromCart,
   updateCartQuantity,
 } from "../lib/cart";
+
 import { useAuth } from "./AuthContext";
 import { useToast } from "./ToastContext";
 

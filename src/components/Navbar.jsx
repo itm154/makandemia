@@ -1,21 +1,22 @@
 import { useEffect, useState } from "preact/hooks";
-
-import { useCart } from "../context/CartContext";
 import { useLocation } from "preact-iso";
+
 import {
-  ShoppingCart,
+  CookingPot,
   Globe,
-  Sun,
-  Moon,
-  User,
   LogIn,
-  ReceiptText,
   MonitorActivity,
+  Moon,
+  ReceiptText,
+  ShoppingCart,
+  Sun,
+  User,
 } from "lucide-preact";
 
-import { Button } from "./Buttons";
 import { useAuth } from "../context/AuthContext";
-import { CookingPot } from "lucide-preact";
+import { useCart } from "../context/CartContext";
+
+import { Button } from "./Buttons";
 
 export function Navbar() {
   const { url } = useLocation();

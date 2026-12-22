@@ -1,9 +1,10 @@
-import { useState, useEffect } from "preact/hooks";
-import { fetchVendorTransactions, updateOrderStatus } from "../../lib/orders";
-import { useToast } from "../../context/ToastContext";
-import { RequireAuth } from "../../components/RequireAuth";
+import { useEffect, useState } from "preact/hooks";
+
 import { OrderCard } from "../../components/OrderCard";
 import { ReceiptCard } from "../../components/ReceiptCard";
+import { RequireAuth } from "../../components/RequireAuth";
+import { useToast } from "../../context/ToastContext";
+import { fetchVendorTransactions, updateOrderStatus } from "../../lib/orders";
 
 export function MyRestaurant() {
   return (

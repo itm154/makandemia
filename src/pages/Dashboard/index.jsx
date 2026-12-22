@@ -1,3 +1,14 @@
+import { useEffect, useState } from "preact/hooks";
+
+import { Pencil, Trash } from "lucide-preact";
+
+import { Button } from "../../components/Buttons";
+import { ConfirmModal } from "../../components/ConfirmModal";
+import { RequireAuth } from "../../components/RequireAuth";
+import { SelectField } from "../../components/SelectField";
+import { TextField } from "../../components/TextField";
+import { useAuth } from "../../context/AuthContext";
+import { useToast } from "../../context/ToastContext";
 import {
   deleteTransaction,
   deleteUser,
@@ -5,20 +16,12 @@ import {
   fetchTransactionStats,
   fetchUsers,
 } from "../../lib/dashboard";
-import { useState, useEffect } from "preact/hooks";
-import { Pencil, Trash } from "lucide-preact";
-import { TextField } from "../../components/TextField";
-import { SelectField } from "../../components/SelectField";
-import { Button } from "../../components/Buttons";
-import { ConfirmModal } from "../../components/ConfirmModal";
-import { RequireAuth } from "../../components/RequireAuth";
+import { formatDateTime, formatMoney } from "../../lib/format";
+
 import { EditTransactionModal } from "./EditTransactionModal";
 import { EditUserModal } from "./EditUserModal";
 import { TransactionsChart } from "./TransactionsChart";
 import { UserChart } from "./UserChart";
-import { useAuth } from "../../context/AuthContext";
-import { useToast } from "../../context/ToastContext";
-import { formatDateTime, formatMoney } from "../../lib/format";
 
 const GRANULARITY_OPTIONS = [
   { value: "hour", label: "Hour" },

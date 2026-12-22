@@ -1,12 +1,12 @@
-import { useState, useMemo, useEffect } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { fetchVendors } from "../../lib/vendors";
-
-import { TextField } from "../../components/TextField";
-import { RestaurantCard } from "../../components/RestaurantCard";
-import { FilterBox, PRICE_BRACKETS } from "../../components/FilterBox";
 
 import { Search } from "lucide-preact";
+
+import { FilterBox, PRICE_BRACKETS } from "../../components/FilterBox";
+import { RestaurantCard } from "../../components/RestaurantCard";
+import { TextField } from "../../components/TextField";
+import { fetchVendors } from "../../lib/vendors";
 
 export function Browse() {
   const [query, setQuery] = useState("");

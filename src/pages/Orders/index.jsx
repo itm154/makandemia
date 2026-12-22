@@ -1,8 +1,9 @@
-import { useState, useEffect } from "preact/hooks";
-import { fetchUserReceipts, fetchUserOrders } from "../../lib/orders";
-import { RequireAuth } from "../../components/RequireAuth";
+import { useEffect, useState } from "preact/hooks";
+
 import { OrderCard } from "../../components/OrderCard";
 import { ReceiptCard } from "../../components/ReceiptCard";
+import { RequireAuth } from "../../components/RequireAuth";
+import { fetchUserOrders, fetchUserReceipts } from "../../lib/orders";
 
 export function Orders() {
   return (

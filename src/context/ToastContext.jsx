@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "preact/hooks";
+
 import { Toast } from "../components/Toast";
 
 const ToastContext = createContext(null);

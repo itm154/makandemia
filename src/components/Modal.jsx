@@ -1,5 +1,7 @@
 import { useEffect } from "preact/hooks";
+
 import { X } from "lucide-preact";
+
 import { Button } from "./Buttons";
 
 export function Modal({

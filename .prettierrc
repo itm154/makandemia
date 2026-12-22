@@ -1,4 +1,19 @@
 {
-  "plugins": ["prettier-plugin-tailwindcss", "prettier-plugin-sql"],
-  "language": "postgresql"
+  "plugins": [
+    "@ianvs/prettier-plugin-sort-imports",
+    "prettier-plugin-tailwindcss",
+    "prettier-plugin-sql"
+  ],
+  "language": "postgresql",
+  "importOrder": [
+    "^preact(/.*)?$",
+    "^preact-iso$",
+    "<THIRD_PARTY_MODULES>",
+    "",
+    "^lucide-preact$",
+    "",
+    "^\\.\\./",
+    "",
+    "^\\./"
+  ]
 }

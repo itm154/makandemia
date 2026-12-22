@@ -1,19 +1,18 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { deleteFoodItem, fetchVendorById } from "../../lib/vendors";
+import { useLocation } from "preact-iso";
+
+import { ArrowLeft, Plus, Search, Trash } from "lucide-preact";
+
+import { NotFound } from "../_404";
+import { Button } from "../../components/Buttons";
+import { ConfirmModal } from "../../components/ConfirmModal";
+import { FoodCard } from "../../components/FoodCard";
+import { TextField } from "../../components/TextField";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useToast } from "../../context/ToastContext";
-import { useLocation } from "preact-iso";
+import { deleteFoodItem, fetchVendorById } from "../../lib/vendors";
 
-import { NotFound } from "../_404";
-
-import { Button } from "../../components/Buttons";
-import { ConfirmModal } from "../../components/ConfirmModal";
-import { TextField } from "../../components/TextField";
-
-import { ArrowLeft, Search, Plus, Trash } from "lucide-preact";
-
-import { FoodCard } from "../../components/FoodCard";
 import { FoodItemModal } from "./FoodItemModal";
 
 export function Restaurant({ id }) {

@@ -1,9 +1,11 @@
 import { useState } from "preact/hooks";
-import { Search, RotateCcw } from "lucide-preact";
-import { TextField } from "./TextField";
-import { RadioGroup } from "./RadioGroup";
-import { Checkbox } from "./Checkbox";
+
+import { RotateCcw, Search } from "lucide-preact";
+
 import { Button } from "./Buttons";
+import { Checkbox } from "./Checkbox";
+import { RadioGroup } from "./RadioGroup";
+import { TextField } from "./TextField";
 
 const SORT_OPTIONS = [
   { value: "relevance", label: "Relevance" },

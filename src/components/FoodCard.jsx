@@ -1,7 +1,8 @@
-import { Button } from "./Buttons";
+import { Minus, Pencil, Plus, Trash2 } from "lucide-preact";
+
 import { formatMoney } from "../lib/format";
 
-import { Plus, Minus, Pencil, Trash2 } from "lucide-preact";
+import { Button } from "./Buttons";
 
 export function FoodCard({
   name,
