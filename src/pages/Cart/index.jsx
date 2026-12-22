@@ -3,16 +3,18 @@ import { useState, useRef, useEffect } from "preact/hooks";
 import { ShoppingCart } from "lucide-preact";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { useToast } from "../../context/ToastContext";
 import { supabase } from "../../lib/supabase";
 import { Button } from "../../components/Buttons";
 import { FoodCard } from "../../components/FoodCard";
 import { Modal } from "../../components/Modal";
 import { RadioGroup } from "../../components/RadioGroup";
+import { TextArea } from "../../components/TextArea";
 import { formatMoney as money } from "../../lib/format";
 
 const PAYMENT_METHODS = [
-  { value: "online_payment", label: "Online payment" },
-  { value: "cash", label: "Cash" },
+  { value: "online_banking", label: "Online banking" },
+  { value: "cod", label: "Cash" },
 ];
 
 //retrives user information to check if the user is logged in correctly
@@ -49,6 +51,7 @@ function CartPage({ user }) {
     refresh,
   } = useCart();
 
+  const { showToast } = useToast();
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
   const [checkoutError, setCheckoutError] = useState("");
@@ -135,6 +138,7 @@ function CartPage({ user }) {
       const params = {
         p_cart_id: cartId,
         p_request_id: requests.current.get(key),
+        p_payment_method: paymentMethod,
         ...(orderType === "delivery" ? { p_delivery_address: address } : {}),
       };
 
@@ -147,16 +151,20 @@ function CartPage({ user }) {
 
       const { error: receiptError } = await supabase.functions.invoke(
         "send-order-receipt",
-        { body: { transactionId: data, mockMethod: paymentMethod } },
+        { body: { transactionId: data } },
       );
 
       setActiveCheckout(null);
 
       if (receiptError) {
+        showToast("Payment successful! Order placed.", { duration: 4000 });
         setCheckoutError(
           `Order placed (ID: ${data}), but receipt email failed: ${receiptError.message}`,
         );
       } else {
+        showToast("Payment successful! Receipt sent to your email.", {
+          duration: 4000,
+        });
         setMessage(
           `Order placed successfully! Receipt sent to your email. Order ID: ${data}`,
         );
@@ -237,8 +245,10 @@ function CartPage({ user }) {
       ))}
 
       <CheckoutModal
+        key={activeCheckout?.cartId ?? "closed"}
         open={Boolean(activeCheckout)}
         busy={busy}
+        error={checkoutError}
         checkoutState={activeCheckout}
         items={activeItems}
         onClose={() => !busy && setActiveCheckout(null)}
@@ -266,9 +276,11 @@ function VendorCart({
   onOpenCheckout,
 }) {
   const [orderType, setOrderType] = useState("pickup");
+  const [customAddress, setCustomAddress] = useState(null);
 
   const cartId = items[0].cart_id;
-  const trimmedAddress = defaultAddress.trim();
+  const address = customAddress ?? defaultAddress;
+  const trimmedAddress = address.trim();
 
   const subtotal = items.reduce((sum, item) => sum + Number(item.subtotal), 0);
 
@@ -309,17 +321,13 @@ function VendorCart({
         />
 
         {orderType === "delivery" && (
-          <div class="border-ui-3 bg-bg rounded-xl border p-3 text-sm">
-            <p class="text-tx-2 text-xs font-medium">Delivery address</p>
-            {trimmedAddress ? (
-              <p class="mt-1">{trimmedAddress}</p>
-            ) : (
-              <p class="text-re mt-1">
-                No address saved in your profile. Add one in your profile before
-                checking out for delivery.
-              </p>
-            )}
-          </div>
+          <TextArea
+            id={`address-${cartId}`}
+            label="Delivery address"
+            rows={3}
+            value={address}
+            onInput={(event) => setCustomAddress(event.currentTarget.value)}
+          />
         )}
       </fieldset>
 
@@ -355,12 +363,13 @@ function VendorCart({
 function CheckoutModal({
   open,
   busy,
+  error,
   checkoutState,
   items,
   onClose,
   onConfirm,
 }) {
-  const [paymentMethod, setPaymentMethod] = useState("online_payment");
+  const [paymentMethod, setPaymentMethod] = useState("online_banking");
 
   if (!open || !checkoutState) return null;
 
@@ -421,6 +430,12 @@ function CheckoutModal({
           columns={2}
         />
       </fieldset>
+
+      {error && (
+        <p class="text-re text-sm" role="alert">
+          {error}
+        </p>
+      )}
 
       <Button
         type="button"
