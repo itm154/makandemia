@@ -3,7 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { LogIn, X } from "lucide-preact";
 
 import { useToast } from "../context/ToastContext";
-import { isPasswordValid } from "../lib/checkFields";
+import { isPasswordValid, isUsernameValid } from "../lib/checkFields";
 import { supabase } from "../lib/supabase";
 
 import { Button } from "./Buttons";
@@ -30,6 +30,8 @@ export function AuthModal({ isOpen, onClose }) {
 
   const passwordMismatch = password.length > 0 && password !== confirmPassword;
   const passwordInvalid = !isPasswordValid(password);
+  const usernameValid = isUsernameValid(username);
+  const usernameInvalid = username.length > 0 && !usernameValid;
 
   const handleClose = () => {
     setPassword("");
@@ -60,7 +62,7 @@ export function AuthModal({ isOpen, onClose }) {
 
   const handleSignUp = async (event) => {
     event.preventDefault();
-    if (passwordMismatch || passwordInvalid) return;
+    if (passwordMismatch || passwordInvalid || !usernameValid) return;
 
     setError("");
     setLoading(true);
@@ -181,6 +183,9 @@ export function AuthModal({ isOpen, onClose }) {
               placeholder="John Doe"
               value={username}
               onInput={(e) => setUserName(e.currentTarget.value)}
+              error={
+                usernameInvalid ? "Username must contain only letters" : ""
+              }
             />
 
             <TextField
@@ -228,7 +233,12 @@ export function AuthModal({ isOpen, onClose }) {
               <Button
                 variant="primary"
                 type="submit"
-                disabled={loading || passwordMismatch || passwordInvalid}
+                disabled={
+                  loading ||
+                  passwordMismatch ||
+                  passwordInvalid ||
+                  !usernameValid
+                }
               >
                 <LogIn />
                 {loading ? "Signing up..." : "Sign up"}

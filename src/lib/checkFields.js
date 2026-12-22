@@ -41,6 +41,6 @@ export function checkPassword(password = "") {
 }
 
 export function isUsernameValid(username = "") {
-  const regex = /^[A-Za-z\s]+$/;
-  return regex.test(username);
+  const trimmed = username.trim();
+  return trimmed.length > 0 && /^[A-Za-z\s]+$/.test(trimmed);
 }

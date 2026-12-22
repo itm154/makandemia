@@ -1455,7 +1455,18 @@ END;
 $$;
 
 -- Grants
-GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT USAGE ON SCHEMA public TO anon,
+authenticated,
+service_role;
+
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+
+GRANT
+SELECT
+  ON public.vendors,
+  public.food_items TO anon;
 
 GRANT
 SELECT
@@ -1465,7 +1476,20 @@ SELECT
   public.transactions,
   public.transaction_items TO authenticated;
 
-GRANT INSERT ON public.food_items TO authenticated;
+REVOKE
+UPDATE ON public.profiles
+FROM
+  authenticated;
+
+GRANT
+UPDATE (username, address, role) ON public.profiles TO authenticated;
+
+GRANT INSERT,
+UPDATE,
+DELETE ON public.vendors TO authenticated;
+
+GRANT INSERT,
+DELETE ON public.food_items TO authenticated;
 
 REVOKE
 UPDATE ON public.food_items
