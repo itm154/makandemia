@@ -2,9 +2,14 @@ export const PASSWORD_RULES = [
   {
     id: "no-spaces",
     label: "No spaces",
-    message: "Password must be 6 to 8 characters with no spaces",
-    test: (password) =>
-      password.length >= 6 && password.length <= 8 && !/\s/.test(password),
+    message: "Password must not contain any spaces",
+    test: (password) => !/\s/.test(password),
+  },
+  {
+    id: "length",
+    label: "6 to 8 characters",
+    message: "Password must be 6 to 8 characters",
+    test: (password) => password.length >= 6 && password.length <= 8,
   },
   {
     id: "uppercase",
