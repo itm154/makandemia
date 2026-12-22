@@ -6,9 +6,16 @@ import { useCart } from "../../context/CartContext";
 import { supabase } from "../../lib/supabase";
 import { Button } from "../../components/Buttons";
 import { FoodCard } from "../../components/FoodCard";
+import { Modal } from "../../components/Modal"; // modal shell for the checkout popup
 import { RadioGroup } from "../../components/RadioGroup";
 import { TextArea } from "../../components/TextArea";
 import { formatMoney as money } from "../../lib/format";
+
+// mock payment options shown inside the checkout modal
+const PAYMENT_METHODS = [
+  { value: "online_payment", label: "Online payment" },
+  { value: "cash", label: "Cash" },
+];
 
 //retrives user information to check if the user is logged in correctly
 export function Cart() {
@@ -47,6 +54,7 @@ function CartPage() {
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
   const [checkoutError, setCheckoutError] = useState("");
+  const [activeCheckout, setActiveCheckout] = useState(null); // holds vendor checkout info while modal is open
   const locked = useRef(false);
   const requests = useRef(new Map());
   //items in the cart are grouped by ID, which allows for multiple orders to exist within the Cart
@@ -83,14 +91,16 @@ function CartPage() {
   }
 
   //this is for checkout, if the user selects an order from the list of orders from cart, they can checkut said order to pay for it
-  async function checkout(cartItems, orderType, address) {
+  async function checkout(cartItems, orderType, address, paymentMethod) {
     await runAction(async () => {
       const cartId = cartItems[0].cart_id;
 
+      // include paymentMethod so changing mock payment gets a fresh idempotency key
       const key = JSON.stringify([
         cartId,
         orderType,
         address,
+        paymentMethod,
         cartItems
           .map((item) => `${item.cart_item_id}:${item.quantity}:${item.price}`)
           .sort(),
@@ -106,6 +116,7 @@ function CartPage() {
         ...(orderType === "delivery" ? { p_delivery_address: address } : {}),
       };
 
+      // creates the transaction and inserts snapshot rows into transaction_items
       const { data, error } = await supabase.rpc(
         orderType === "pickup" ? "checkout_pickup" : "checkout_delivery",
         params,
@@ -113,10 +124,13 @@ function CartPage() {
 
       if (error) throw error;
 
+      // triggers server-side receipt creation and email delivery
       const { error: receiptError } = await supabase.functions.invoke(
         "send-order-receipt",
-        { body: { transactionId: data } },
+        { body: { transactionId: data, mockMethod: paymentMethod } },
       );
+
+      setActiveCheckout(null); // close modal once checkout + receipt call finishes
 
       if (receiptError) {
         setCheckoutError(
@@ -141,6 +155,11 @@ function CartPage() {
   }
 
   if (loading) return <p>Loading your cart...Please wait :3...</p>;
+
+  // keep modal items synced with live cart state
+  const activeItems = activeCheckout
+    ? items.filter((item) => item.cart_id === activeCheckout.cartId)
+    : [];
 
   return (
     <div class="mx-auto flex max-w-2xl flex-col gap-4">
@@ -190,15 +209,41 @@ function CartPage() {
           increment={(id) => runAction(() => increment(id))}
           decrement={(id) => runAction(() => decrement(id))}
           remove={(id) => runAction(() => remove(id))}
-          checkout={checkout}
+          onOpenCheckout={(payload) => {
+            setCheckoutError("");
+            setActiveCheckout(payload); // open checkout modal for this vendor
+          }}
         />
       ))}
+
+      <CheckoutModal
+        open={Boolean(activeCheckout)}
+        busy={busy}
+        checkoutState={activeCheckout}
+        items={activeItems}
+        onClose={() => !busy && setActiveCheckout(null)}
+        onConfirm={(paymentMethod) =>
+          checkout(
+            activeItems,
+            activeCheckout.orderType,
+            activeCheckout.address,
+            paymentMethod,
+          )
+        }
+      />
     </div>
   );
 }
 
 //these functions are for the cart, where the user can edit their orders, such as adding, reducing, deleting their orders
-function VendorCart({ items, busy, increment, decrement, remove, checkout }) {
+function VendorCart({
+  items,
+  busy,
+  increment,
+  decrement,
+  remove,
+  onOpenCheckout,
+}) {
   const [orderType, setOrderType] = useState("pickup");
   const [address, setAddress] = useState("");
 
@@ -268,15 +313,100 @@ function VendorCart({ items, busy, increment, decrement, remove, checkout }) {
           busy || unavailable || (orderType === "delivery" && !address.trim())
         }
         onClick={() =>
-          checkout(
-            items,
+          onOpenCheckout({
+            cartId,
+            vendorName: items[0].vendor_name,
             orderType,
-            orderType === "delivery" ? address.trim() : "",
-          )
+            address: orderType === "delivery" ? address.trim() : "",
+          })
         }
       >
         {busy ? "Please wait..." : "Place Order"}
       </Button>
     </section>
+  );
+}
+
+// modal for reviewing items and picking a mock payment method before checkout
+function CheckoutModal({
+  open,
+  busy,
+  checkoutState,
+  items,
+  onClose,
+  onConfirm,
+}) {
+  const [paymentMethod, setPaymentMethod] = useState("online_payment");
+
+  if (!open || !checkoutState) return null;
+
+  const subtotal = items.reduce((sum, item) => sum + Number(item.subtotal), 0);
+
+  return (
+    <Modal
+      open={open}
+      title="Checkout"
+      onClose={onClose}
+      disableClose={busy}
+      class="max-w-lg"
+    >
+      {/* scrollable summary of the vendor items being checked out */}
+      <div class="border-ui-3 bg-bg flex max-h-72 flex-col gap-3 overflow-y-auto rounded-2xl border p-4">
+        <div class="flex items-center justify-between gap-2 text-sm">
+          <span class="font-semibold">{checkoutState.vendorName}</span>
+          <span class="text-tx-2 capitalize">{checkoutState.orderType}</span>
+        </div>
+
+        {items.map((item) => (
+          <div
+            key={item.cart_item_id}
+            class="border-ui-3 flex items-center justify-between gap-3 border-t pt-2.5 text-sm first:border-t-0 first:pt-0"
+          >
+            <div class="min-w-0">
+              <p class="truncate font-medium">
+                {item.quantity} × {item.food_name}
+              </p>
+              <p class="text-tx-2 text-xs tabular-nums">
+                {money(item.price)} each
+              </p>
+            </div>
+            <span class="shrink-0 font-semibold tabular-nums">
+              {money(item.subtotal)}
+            </span>
+          </div>
+        ))}
+
+        {checkoutState.orderType === "delivery" && checkoutState.address && (
+          <p class="text-tx-2 border-ui-3 border-t pt-2.5 text-xs">
+            Deliver to: {checkoutState.address}
+          </p>
+        )}
+
+        <div class="border-ui-3 flex justify-between border-t pt-2.5 text-sm font-bold">
+          <span>Total</span>
+          <span class="tabular-nums">{money(subtotal)}</span>
+        </div>
+      </div>
+
+      <fieldset disabled={busy}>
+        <RadioGroup
+          label="Payment Method"
+          name={`payment-method-${checkoutState.cartId}`}
+          options={PAYMENT_METHODS}
+          value={paymentMethod}
+          onChange={(event) => setPaymentMethod(event.currentTarget.value)}
+          columns={2}
+        />
+      </fieldset>
+
+      <Button
+        type="button"
+        disabled={busy || items.length === 0}
+        onClick={() => onConfirm(paymentMethod)}
+        class="w-full"
+      >
+        {busy ? "Processing..." : "Checkout"}
+      </Button>
+    </Modal>
   );
 }
