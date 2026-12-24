@@ -75,17 +75,20 @@ export function Browse() {
         selectedCategories.length === 0 ||
         selectedCategories.includes(r.category);
 
+      const avgPrice =
+        typeof r.minPrice === "number" && typeof r.maxPrice === "number"
+          ? (r.minPrice + r.maxPrice) / 2
+          : null;
+
       const matchesPrice =
         selectedPriceBrackets.length === 0 ||
-        selectedPriceBrackets.some((bracketId) => {
-          const bracket = PRICE_BRACKETS.find((b) => b.id === bracketId);
-          return (
-            bracket &&
-            typeof r.minPrice === "number" &&
-            r.minPrice >= bracket.min &&
-            r.minPrice <= bracket.max
-          );
-        });
+        (avgPrice !== null &&
+          selectedPriceBrackets.some((bracketId) => {
+            const bracket = PRICE_BRACKETS.find((b) => b.id === bracketId);
+            return (
+              bracket && avgPrice >= bracket.min && avgPrice <= bracket.max
+            );
+          }));
 
       const matchesQuery =
         r.name.toLowerCase().includes(query.toLowerCase()) ||
