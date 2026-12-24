@@ -372,11 +372,6 @@
   margin: 12mm;
 }
 
-@page receipt {
-  size: 120mm 220mm;
-  margin: 8mm;
-}
-
 .print-chart-snapshot {
   display: none;
 }
@@ -414,7 +409,6 @@
   }
 
   .receipt-printing {
-    page: receipt;
     background: white !important;
     color: black !important;
     border: none !important;

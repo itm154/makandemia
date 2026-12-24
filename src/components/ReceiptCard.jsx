@@ -5,11 +5,16 @@ function printReceipt(event) {
   const receipt = event.currentTarget.closest("details");
   if (!receipt) return;
 
+  const pageStyle = document.createElement("style");
+  pageStyle.textContent = "@page { size: 120mm 220mm; margin: 8mm; }";
+  document.head.appendChild(pageStyle);
+
   receipt.classList.add("receipt-printing");
   window.addEventListener(
     "afterprint",
     () => {
       receipt.classList.remove("receipt-printing");
+      pageStyle.remove();
     },
     { once: true },
   );
