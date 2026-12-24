@@ -15,9 +15,7 @@ export function OrderCard({ title, order, onUpdateStatus, busy = false }) {
 
   const nextAction = NEXT_VENDOR_STATUS[status];
   const canAdvance =
-    Boolean(nextAction) &&
-    (status !== "ready_for_pickup" ||
-      (order.order_type === "pickup" && isPaid));
+    Boolean(nextAction) && (status !== "ready_for_pickup" || isPaid);
   const canCancel = status === "pending" || status === "confirmed";
 
   return (

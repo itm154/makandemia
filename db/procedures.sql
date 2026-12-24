@@ -1217,7 +1217,6 @@ AND (
     OR (
         v_status = 'ready_for_pickup'
         AND p_new_status = 'completed'
-        AND v_order_type = 'pickup'
         AND v_payment = 'paid'
     )
 ) THEN NULL;
